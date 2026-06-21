@@ -1109,9 +1109,12 @@ static int compare_pair_capital(const void *a, const void *b) {
         // U+00D8: Manually changed from 00D8 to 004F
           // TODO: Check if it's really acceptable to consider Ø a diacritical variant of O
         // U+00DF: Manually changed from 00DF to 0073
-    /* U+00E0 */ 0x0061, 0x0061, 0x0061, 0x0061, 0x0061, 0x0061, 0x00E6, 0x0063,
+    /* U+00E0 */ 0x0061, 0x0061, 0x0061, 0x0061, 0x00E4, 0x00E5, 0x00E6, 0x0063,
+        // U+00E4: Manually changed from 0061 to 00E4 (ä is an independent letter in Nordic languages)
+        // U+00E5: Manually changed from 0061 to 00E5 (å is an independent letter in Nordic languages)
     /* U+00E8 */ 0x0065, 0x0065, 0x0065, 0x0065, 0x0069, 0x0069, 0x0069, 0x0069,
-    /* U+00F0 */ 0x00F0, 0x006E, 0x006F, 0x006F, 0x006F, 0x006F, 0x006F, 0x00F7,
+    /* U+00F0 */ 0x00F0, 0x006E, 0x006F, 0x006F, 0x006F, 0x006F, 0x00F6, 0x00F7,
+        // U+00F6: Manually changed from 006F to 00F6 (ö is an independent letter in Nordic languages)
     /* U+00F8 */ 0x006F, 0x0075, 0x0075, 0x0075, 0x0075, 0x0079, 0x00FE, 0x0079,
         // U+00F8: Manually changed from 00F8 to 006F
           // TODO: Check if it's really acceptable to consider ø a diacritical variant of o
