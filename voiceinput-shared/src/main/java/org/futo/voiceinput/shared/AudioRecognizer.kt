@@ -174,18 +174,36 @@ class AudioRecognizer(
                     devices.firstOrNull { it.type != AudioDeviceInfo.TYPE_BLUETOOTH_SCO  } ?:
                     devices.first()
 
+                // The built-in mic needs no routing. Setting the earpiece as the communication
+                // device only moves the call route, and the system re-checks its output devices
+                // while startRecording() waits for it. So only set a Bluetooth device, and clear
+                // our Bluetooth route if the user switches back to the built-in mic.
+                if (tgtDevice.type != AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
+                    if (bluetoothRouteSet) {
+                        audioManager.clearCommunicationDevice()
+                        bluetoothRouteSet = false
+                    }
+                    return Pair(false, tgtDevice.productName.toString())
+                }
+
                 if (!audioManager.setCommunicationDevice(tgtDevice)) {
                     audioManager.clearCommunicationDevice()
+                    bluetoothRouteSet = false
                     return Pair(false, "")
                 } else {
-                    return Pair(tgtDevice.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO, tgtDevice.productName.toString())
+                    bluetoothRouteSet = true
+                    return Pair(true, tgtDevice.productName.toString())
                 }
             }
         } catch(_: Exception) {}
         return Pair(false, "")
     }
 
+    // True while setCommunicationDevice() has routed to a Bluetooth device and not cleared it yet.
+    private var bluetoothRouteSet = false
+
     private fun clearCommunicationDevice() {
+        bluetoothRouteSet = false
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             audioManager.clearCommunicationDevice()
