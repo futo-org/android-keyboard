@@ -172,6 +172,11 @@ val ClipboardSkipDeleteConfirmation = SettingsKey(
     false
 )
 
+val ClipboardAutoCloseAfterPaste = SettingsKey(
+    booleanPreferencesKey("clipboard_auto_close_after_paste"),
+    false
+)
+
 val ClipboardSaveImages = SettingsKey(
     booleanPreferencesKey("clipboard_save_images"),
     true
@@ -1256,6 +1261,7 @@ val ClipboardHistoryAction = Action(
                                 ClipboardEntryView(
                                     modifier = Modifier.animateItem(),
                                     clipboardEntry = entry, onPaste = {
+                                        var imageInserted = false
                                         if(it.text != null) {
                                             manager.typeText(it.text)
                                         } else if(it.backingFile != null && it.mimeTypes.isNotEmpty()) {
@@ -1268,11 +1274,18 @@ val ClipboardHistoryAction = Action(
                                             )
 
                                             val uri = "content://${CLIPBOARD_AUTHORITY}/clip/$request".toUri()
-                                            manager.typeUri(uri, it.mimeTypes, true)
+                                            imageInserted = manager.typeUri(uri, it.mimeTypes, true)
                                         }
 
                                         clipboardHistoryManager.onPaste(it)
                                         manager.performHapticAndAudioFeedback(Constants.CODE_OUTPUT_TEXT, view)
+
+                                        // Only close if something was actually inserted, so that a failed
+                                        // image insertion leaves the clipboard open to try another clip
+                                        val inserted = !it.text.isNullOrEmpty() || imageInserted
+                                        if(inserted && context.getSetting(ClipboardAutoCloseAfterPaste)) {
+                                            manager.closeActionWindow()
+                                        }
                                     }, onRemove = {
                                         if(context.getSetting(ClipboardSkipDeleteConfirmation) && !it.pinned) {
                                             clipboardHistoryManager.onRemove(it)
@@ -1429,6 +1442,11 @@ val ClipboardHistoryAction = Action(
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_skip_delete_confirmation,
                 setting = ClipboardSkipDeleteConfirmation
+            ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
+
+            userSettingToggleDataStore(
+                title = R.string.action_clipboard_manager_settings_auto_close_after_paste,
+                setting = ClipboardAutoCloseAfterPaste
             ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
         )
     )
