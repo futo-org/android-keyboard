@@ -209,7 +209,16 @@ fun RowScope.QuickClipView(state: QuickClipState, dismiss: () -> Unit) {
                     uri = null
                 ) {
                     manager!!.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
-                    manager!!.typeText(it.text)
+                    // No space after codes, email addresses or sensitive text, which often go
+                    // into plain text fields (e.g. login forms) that may not trim it
+                    if(state.isSensitive
+                        || it.kind == QuickClipKind.NumericCode
+                        || it.kind == QuickClipKind.EmailAddress
+                    ) {
+                        manager!!.typeText(it.text)
+                    } else {
+                        manager!!.typePastedText(it.text)
+                    }
                     QuickClip.markQuickClipDismissed()
                     dismiss()
                 }
