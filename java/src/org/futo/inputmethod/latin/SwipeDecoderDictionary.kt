@@ -334,6 +334,7 @@ class SwipeDecoderDictionary(val context: Context, val locale: Locale) : Diction
             encoderPath = swipeModelPath,
             beamWidth = BeamValues.highestBeam,
             useExpansion = false, // ITrie contains expanded entries already
+            scoringPath = getFilePath(context, SCORING_ASSET)
         )
 
         this.decoder = decoder
