@@ -1037,6 +1037,20 @@ val ClipboardHistoryAction = Action(
                 }
 
                 Text(windowName(), modifier = Modifier.align(Alignment.CenterVertically))
+
+                val maximumClips = useDataStoreValue(ClipboardHistoryItemsToKeep)
+                val storedClips = clipboardHistoryManager.clipboardHistory.count {
+                    it != DefaultClipboardEntry
+                }
+                Text(
+                    text = "($storedClips/$maximumClips)",
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .padding(start = 8.dp),
+                    style = Typography.Body.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 Spacer(modifier = Modifier.weight(1.0f))
 
                 val resources = LocalResources.current
