@@ -287,7 +287,7 @@ fun refreshMozcDictionaries(context: Context, executor: SessionExecutor) {
                     .build()
             ).let {
                 if (it.status != MozcStatus.USER_DICTIONARY_COMMAND_SUCCESS)
-                    throw Exception("Deleting dictionary failed!")
+                    throw Exception("Deleting dictionary failed! [${it.status}]")
             }
         }
 
@@ -344,7 +344,9 @@ fun refreshMozcDictionaries(context: Context, executor: SessionExecutor) {
                     .build()
             ).let {
                 if (it.status != MozcStatus.USER_DICTIONARY_COMMAND_SUCCESS)
-                    throw Exception("Adding word failed!")
+                    throw Exception("Adding word failed! [status=${it.status} key=${it.furigana} value=${it.output} pos=${it.pos.id} dict=${dictId} session=${sessionId}]")
+                else
+                    Log.i("MozcDic", "word succeeded (${dictId} ${sessionId})")
             }
         }
 
