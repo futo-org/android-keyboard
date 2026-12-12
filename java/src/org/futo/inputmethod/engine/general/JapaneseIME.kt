@@ -328,15 +328,15 @@ fun refreshMozcDictionaries(context: Context, executor: SessionExecutor) {
             .filter { it.locale?.let { localeFromString(it) }?.language == "ja" }
             .mapNotNull { decodeJapanesePersonalWord(it) }
 
-        words.forEach {
+        words.forEach { w ->
             executor.sendUserDictionaryCommand(
                 ProtoUserDictionaryStorage.UserDictionaryCommand.newBuilder()
                     .setType(ProtoUserDictionaryStorage.UserDictionaryCommand.CommandType.ADD_ENTRY)
                     .setEntry(
                         ProtoUserDictionaryStorage.UserDictionary.Entry.newBuilder()
-                            .setKey(it.furigana)
-                            .setValue(it.output)
-                            .setPos(it.pos.id)
+                            .setKey(w.furigana)
+                            .setValue(w.output)
+                            .setPos(w.pos.id)
                             .build()
                     )
                     .setDictionaryId(dictId)
@@ -344,7 +344,7 @@ fun refreshMozcDictionaries(context: Context, executor: SessionExecutor) {
                     .build()
             ).let {
                 if (it.status != MozcStatus.USER_DICTIONARY_COMMAND_SUCCESS)
-                    throw Exception("Adding word failed! [status=${it.status} key=${it.furigana} value=${it.output} pos=${it.pos.id} dict=${dictId} session=${sessionId}]")
+                    throw Exception("Adding word failed! [status=${it.status} key=${w.furigana} value=${w.output} pos=${w.pos.id} dict=${dictId} session=${sessionId}]")
                 else
                     Log.i("MozcDic", "word succeeded (${dictId} ${sessionId})")
             }
