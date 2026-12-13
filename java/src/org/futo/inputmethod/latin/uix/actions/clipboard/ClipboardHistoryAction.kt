@@ -167,6 +167,11 @@ val ClipboardQuickClipsEnabled = SettingsKey(
     true
 )
 
+val ClipboardAddSpaceAfterPaste = SettingsKey(
+    booleanPreferencesKey("clipboard_add_space_after_paste"),
+    false
+)
+
 val ClipboardSkipDeleteConfirmation = SettingsKey(
     booleanPreferencesKey("clipboard_skip_delete_confirmation"),
     false
@@ -1257,7 +1262,7 @@ val ClipboardHistoryAction = Action(
                                     modifier = Modifier.animateItem(),
                                     clipboardEntry = entry, onPaste = {
                                         if(it.text != null) {
-                                            manager.typeText(it.text)
+                                            manager.typePastedText(it.text)
                                         } else if(it.backingFile != null && it.mimeTypes.isNotEmpty()) {
                                             val request = ClipboardProviderState.addRequest(
                                                 ClipboardPasteRequest(
@@ -1323,6 +1328,12 @@ val ClipboardHistoryAction = Action(
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_show_quick_clips,
                 setting = ClipboardQuickClipsEnabled
+            ),
+
+            // Not hidden behind clipboard history, as it also applies to quick clips
+            userSettingToggleDataStore(
+                title = R.string.action_clipboard_manager_settings_add_space_after_paste,
+                setting = ClipboardAddSpaceAfterPaste
             ),
 
             userSettingToggleDataStore(
