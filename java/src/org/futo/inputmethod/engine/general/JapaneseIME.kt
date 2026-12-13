@@ -112,6 +112,8 @@ object JapaneseIMESettings {
     )
 }
 
+private fun String.safeguardForPersonalDict() = this.filterNot { it == '\n' || it == '\r' || it == '\t' }.trim()
+
 // Focused segment's attribute.
 private val SPAN_CONVERT_HIGHLIGHT = BackgroundColorSpan(0x66EF3566)
 
@@ -334,8 +336,8 @@ fun refreshMozcDictionaries(context: Context, executor: SessionExecutor) {
                     .setType(ProtoUserDictionaryStorage.UserDictionaryCommand.CommandType.ADD_ENTRY)
                     .setEntry(
                         ProtoUserDictionaryStorage.UserDictionary.Entry.newBuilder()
-                            .setKey(it.furigana)
-                            .setValue(it.output)
+                            .setKey(it.furigana.safeguardForPersonalDict())
+                            .setValue(it.output.safeguardForPersonalDict())
                             .setPos(it.pos.id)
                             .build()
                     )
@@ -344,7 +346,7 @@ fun refreshMozcDictionaries(context: Context, executor: SessionExecutor) {
                     .build()
             ).let {
                 if (it.status != MozcStatus.USER_DICTIONARY_COMMAND_SUCCESS)
-                    throw Exception("Adding word failed!")
+                    Log.e("MozcDic", "Adding a word failed! [status=${it.status}]")
             }
         }
 
