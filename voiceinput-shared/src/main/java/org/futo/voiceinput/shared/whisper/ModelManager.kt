@@ -1,36 +1,58 @@
 package org.futo.voiceinput.shared.whisper
 
 import android.content.Context
-import org.futo.voiceinput.shared.ggml.WhisperGGML
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.futo.voiceinput.shared.types.ModelLoader
+import org.futo.voiceinput.shared.types.Residency
+import org.futo.voiceinput.shared.types.SpeechModel
 
 
 class ModelManager(
     val context: Context
 ) {
-    private val loadedModels: HashMap<Any, WhisperGGML> = hashMapOf()
+    private class Loaded(val model: SpeechModel, val residency: Residency)
 
-    fun obtainModel(model: ModelLoader): WhisperGGML {
+    private val loadedModels: HashMap<Any, Loaded> = hashMapOf()
+    private val closeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @Synchronized
+    fun obtainModel(model: ModelLoader): SpeechModel {
         val key = model.key(context)
-        if (!loadedModels.contains(key)) {
-            loadedModels[key] = model.loadGGML(context)
-        }
-
-        return loadedModels[key]!!
+        return loadedModels.getOrPut(key) {
+            Loaded(model.load(context), model.residency)
+        }.model
     }
 
+    @Synchronized
     fun cancelAll() {
         loadedModels.forEach {
-            it.value.cancel()
+            it.value.model.cancel()
+        }
+    }
+
+    // Closes every ReleaseAfterUse model. Safe to call when none are loaded, and from a cancelled coroutine.
+    @Synchronized
+    fun releaseAfterUse() {
+        val released = loadedModels.filterValues { it.residency == Residency.ReleaseAfterUse }
+        loadedModels.keys.removeAll(released.keys)
+
+        for (entry in released.values) {
+            entry.model.cancel()
+            closeScope.launch { entry.model.close() }
         }
     }
 
     suspend fun cleanUp() {
-        for (model in loadedModels.entries) {
-            model.value.cancel()
-            model.value.close()
+        val models = synchronized(this) {
+            loadedModels.values.toList().also { loadedModels.clear() }
         }
 
-        loadedModels.clear()
+        for (entry in models) {
+            entry.model.cancel()
+            entry.model.close()
+        }
     }
 }

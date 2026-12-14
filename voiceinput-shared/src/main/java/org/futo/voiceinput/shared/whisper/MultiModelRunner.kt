@@ -53,6 +53,17 @@ class MultiModelRunner(
         runConfiguration: MultiModelRunConfiguration,
         decodingConfiguration: DecodingConfiguration,
         callback: ModelInferenceCallback
+    ): String = try {
+        runModels(samples, runConfiguration, decodingConfiguration, callback)
+    } finally {
+        modelManager.releaseAfterUse()
+    }
+
+    private suspend fun runModels(
+        samples: FloatArray,
+        runConfiguration: MultiModelRunConfiguration,
+        decodingConfiguration: DecodingConfiguration,
+        callback: ModelInferenceCallback
     ): String = coroutineScope {
         callback.updateStatus(InferenceState.LoadingModel)
         val primaryModel = modelManager.obtainModel(runConfiguration.primaryModel)
@@ -104,5 +115,9 @@ class MultiModelRunner(
 
     fun cancelAll() {
         modelManager.cancelAll()
+    }
+
+    fun releaseAfterUse() {
+        modelManager.releaseAfterUse()
     }
 }

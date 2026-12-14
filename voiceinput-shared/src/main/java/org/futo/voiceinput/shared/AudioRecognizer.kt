@@ -26,6 +26,8 @@ import com.konovalov.vad.models.VadModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -223,9 +225,11 @@ class AudioRecognizer(
         recorder = null
 
         modelJob?.cancel()
+        loadModelJob?.cancel()
         isRecording = false
 
         modelRunner.cancelAll()
+        modelRunner.releaseAfterUse()
 
         unfocusAudio()
 
@@ -520,6 +524,9 @@ class AudioRecognizer(
                         reset()
                         listener.modelLoadingFailed()
                     }
+                } finally {
+                    // reset() ran while the load was in flight, so nothing else will release it
+                    if (!currentCoroutineContext().isActive) modelRunner.releaseAfterUse()
                 }
             }
         }
