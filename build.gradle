@@ -457,6 +457,8 @@ dependencies {
 
     implementation files('libs/futo-swipe-release.aar')
 
+    implementation files('libs/sherpa-onnx-1.13.8.aar')
+
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
