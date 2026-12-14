@@ -76,6 +76,7 @@ import org.futo.inputmethod.updates.openURI
 import org.futo.voiceinput.shared.BUILTIN_ENGLISH_MODEL
 import org.futo.voiceinput.shared.types.ModelFileFile
 import org.futo.voiceinput.shared.types.ModelLoader
+import org.futo.voiceinput.shared.types.ParakeetModelDir
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStream
@@ -568,7 +569,20 @@ object ResourceHelper {
         return file
     }
 
+    private val ParakeetLanguages = setOf(
+        "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it",
+        "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk"
+    )
+
     fun tryFindingVoiceInputModelForLocale(context: Context, locale: Locale): ModelLoader? {
+        if (locale.language in ParakeetLanguages) {
+            val parakeet = ParakeetModelDir(
+                R.string.settings_external_model_name,
+                File(context.getExternalFilesDir(null), "parakeet-tdt-0.6b-v3")
+            )
+            if (parakeet.exists(context)) return parakeet
+        }
+
         val file = runBlocking { findFileForKind(context, locale, FileKind.VoiceInput) }
             ?: return BuiltInVoiceInputFallbacks[locale.language]
 
