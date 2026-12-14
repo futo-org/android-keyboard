@@ -2,6 +2,7 @@ package org.futo.voiceinput.shared.types
 
 import android.content.Context
 import androidx.annotation.StringRes
+import org.futo.voiceinput.shared.ggml.ParakeetSherpa
 import org.futo.voiceinput.shared.ggml.WhisperGGML
 import java.io.File
 import java.io.FileInputStream
@@ -128,5 +129,30 @@ public class ModelFileFile(
 
     override fun key(context: Context): Any {
         return "File${file.absolutePath}"
+    }
+}
+
+private val ParakeetFiles = listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
+
+class ParakeetModelDir(
+    override val name: Int,
+    val dir: File,
+) : ModelLoader {
+    override val residency: Residency = Residency.ReleaseAfterUse
+
+    override fun exists(context: Context): Boolean {
+        return ParakeetFiles.all { File(dir, it).isFile }
+    }
+
+    override fun getRequiredDownloadList(context: Context): List<String> {
+        return listOf()
+    }
+
+    override fun load(context: Context): SpeechModel {
+        return ParakeetSherpa(dir)
+    }
+
+    override fun key(context: Context): Any {
+        return "Parakeet${dir.absolutePath}"
     }
 }
