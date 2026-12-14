@@ -4,6 +4,7 @@ import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
+import androidx.annotation.Keep
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
@@ -15,6 +16,7 @@ private val parakeetContext = newSingleThreadContext("parakeet-sherpa-inference"
 
 private const val SAMPLE_RATE = 16000
 
+@Keep
 class ParakeetSherpa(dir: File) : SpeechModel {
     @Volatile
     private var cancelled = false
@@ -68,5 +70,9 @@ class ParakeetSherpa(dir: File) : SpeechModel {
     override suspend fun close() = withContext(parakeetContext) {
         recognizer?.release()
         recognizer = null
+        purgeNative()
     }
+
+    // The allocator keeps freed model memory resident unless told to return it.
+    private external fun purgeNative()
 }

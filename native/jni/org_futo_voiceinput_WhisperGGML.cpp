@@ -3,6 +3,8 @@
 #include <map>
 #include <jni.h>
 #include <bits/sysconf.h>
+#include <malloc.h>
+#include <dlfcn.h>
 #include "ggml/whisper.h"
 #include "defines.h"
 #include "org_futo_voiceinput_WhisperGGML.h"
@@ -278,9 +280,28 @@ static const JNINativeMethod sMethods[] = {
         }
 };
 
+// Hands memory the allocator still caches after a model is freed back to the kernel.
+static void ParakeetSherpa_purge(JNIEnv *env, jobject thiz) {
+    // mallopt is declared only from API 26 and M_PURGE_ALL only works from API 34, so look it up
+    auto mallopt_fn = reinterpret_cast<int (*)(int, int)>(dlsym(RTLD_DEFAULT, "mallopt"));
+    if (mallopt_fn == nullptr) return;
+    mallopt_fn(-101 /* M_PURGE */, 0);
+    mallopt_fn(-104 /* M_PURGE_ALL */, 0);
+}
+
+static const JNINativeMethod sParakeetMethods[] = {
+        {
+                const_cast<char *>("purgeNative"),
+                const_cast<char *>("()V"),
+                reinterpret_cast<void *>(ParakeetSherpa_purge)
+        }
+};
+
 namespace voiceinput {
     int register_WhisperGGML(JNIEnv *env) {
         const char *const kClassPathName = "org/futo/voiceinput/shared/ggml/WhisperGGML";
-        return latinime::registerNativeMethods(env, kClassPathName, sMethods, NELEMS(sMethods));
+        const char *const kParakeetClassPathName = "org/futo/voiceinput/shared/ggml/ParakeetSherpa";
+        return latinime::registerNativeMethods(env, kClassPathName, sMethods, NELEMS(sMethods))
+            && latinime::registerNativeMethods(env, kParakeetClassPathName, sParakeetMethods, NELEMS(sParakeetMethods));
     }
 }
