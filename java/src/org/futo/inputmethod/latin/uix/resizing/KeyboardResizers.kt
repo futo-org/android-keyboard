@@ -436,7 +436,7 @@ class KeyboardResizers(val latinIME: LatinIME) {
 
 
     @Composable
-    fun Resizer(boxScope: BoxScope, size: ComputedKeyboardSize, shape: RoundedCornerShape = RoundedCornerShape(4.dp)) = with(boxScope) {
+    fun Resizer(boxScope: BoxScope, size: ComputedKeyboardSize, shape: RoundedCornerShape = RoundedCornerShape(4.dp)): Unit = with(boxScope) {
         if (!resizing.value) return
 
         val modifier = Modifier.matchParentSize().let { mod ->
