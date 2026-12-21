@@ -427,14 +427,14 @@ dependencies {
     // For MOZC
     implementation 'com.google.protobuf:protobuf-javalite:3.8.0'
     implementation 'com.google.guava:guava:33.4.8-android'
-    implementation(name:'mozc-release', ext:'aar')
+    implementation 'org.futo.inputmethod:mozc:0.5.0-rc3'
     // End for MOZC
 
     // For RIME
-    implementation files('libs/rime-release.aar')
+    implementation 'org.futo.inputmethod:rime-jni:0.5.0-rc2'
     // End for RIME
 
-    implementation files('libs/futo-swipe-release.aar')
+    implementation 'org.futo.ml:swipe-library:0.5.2'
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

@@ -10,9 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-
-        flatDir {
-            dirs 'libs'
+        maven {
+            url 'https://code.futo.org/api/packages/keyboard/maven'
         }
     }
 }
