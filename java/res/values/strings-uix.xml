@@ -441,7 +441,7 @@
     <string name="morekey_settings_show_hints2">Symbol hints</string>
     <string name="morekey_settings_show_hints_subtitle">Display a small symbol on keys</string>
     <string name="morekey_settings_show_hints_tags">additional characters, alt keys, symbols, popup keys</string>
-    <string name="morekey_settings_duration">Long Press Duration</string>
+    <string name="morekey_settings_duration">Long-press delay</string>
     <string name="morekey_settings_duration_subtitle">How long a key needs to be pressed to be considered a long-press</string>
 
     <string name="morekey_settings_backspace_title">Backspace</string>
@@ -519,7 +519,7 @@
     <string name="keyboard_settings_inline_autofill">Inline autofill</string>
     <string name="keyboard_settings_inline_autofill_subtitle">Display password manager autofill and auto-reply suggestions (provided by app) in suggestion bar</string>
     <string name="keyboard_settings_period_key2">Simpler symbol layout on period key</string>
-    <string name="keyboard_settings_period_key_subtitle2">Replaces the layout of period key with a flickable layout: ! , . ?</string>
+    <string name="keyboard_settings_period_key_subtitle2">Replaces the long-press layout on period with a flickable layout: ! , . ?</string>
 
     <string name="keyboard_settings_number_row_title">Number row</string>
     <string name="keyboard_settings_number_row_style">Number row style</string>

@@ -651,6 +651,7 @@ private fun LongPressKeyLayoutEditor(expanded: Boolean) {
 
 private object PrivateNavPaths {
     val LongPressKeyLayout = "longpresskey_dialog"
+    val LongPressDelay = "longpressdelay_dialog"
     val AutoSpaces = "autospaces_dialog"
     val SpacebarShortcut = "spacebarshortcut_dialog"
     val BackspaceShortcut = "backspaceshortcut_dialog"
@@ -1057,6 +1058,22 @@ val PreferencesSettingsMenu = UserSettingsMenu(
 
         UserSettingDialog(PrivateNavPaths.LongPressKeyLayout) {
             LongPressKeyLayoutEditor(expanded = true)
+        },
+
+        UserSettingDialog(PrivateNavPaths.LongPressDelay) {
+            val resources = LocalResources.current
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.morekey_settings_duration),
+                subtitle = stringResource(R.string.morekey_settings_duration_subtitle),
+                key = Settings.PREF_KEY_LONGPRESS_TIMEOUT,
+                default = 300,
+                range = 100.0f..700.0f,
+                hardRange = 25.0f..1200.0f,
+                transform = { it.roundToInt() },
+                indicator = { resources.getString(R.string.abbreviation_unit_milliseconds, "$it") },
+                grouping = SettingItemGrouping.None,
+                steps = 23
+            )
         }
     ),
     settings = listOf(
@@ -1070,6 +1087,24 @@ val PreferencesSettingsMenu = UserSettingsMenu(
 
         UserSetting(name = R.string.morekey_settings_layout2) {
             LongPressKeyLayoutEditor(expanded = false)
+        },
+
+        UserSetting(
+            name = R.string.morekey_settings_duration,
+            subtitle = R.string.morekey_settings_duration_subtitle,
+        ) {
+            val nav = LocalNavController.current
+            val currentDuration = useSharedPrefsInt(Settings.PREF_KEY_LONGPRESS_TIMEOUT, 300)
+            NavigationItem(
+                title = stringResource(R.string.morekey_settings_duration),
+                subtitle = stringResource(R.string.abbreviation_unit_milliseconds, currentDuration.value.toString()),
+                style = NavigationItemStyle.MiscNoArrow,
+                grouping = SettingItemGrouping.GroupMid,
+                iconographySpace = false,
+                navigate = {
+                    nav?.navigate(PrivateNavPaths.LongPressDelay)
+                },
+            )
         },
 
         userSettingToggleSharedPrefs(
@@ -1155,25 +1190,6 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             iconographySpace = false,
             submenu = PrivateNavPaths.KeypressSound,
         ),
-
-        UserSetting(
-            name = R.string.morekey_settings_duration,
-            subtitle = R.string.morekey_settings_duration_subtitle,
-        ) {
-            val resources = LocalResources.current
-            SettingSliderSharedPrefsInt(
-                title = stringResource(R.string.morekey_settings_duration),
-                subtitle = stringResource(R.string.morekey_settings_duration_subtitle),
-                key = Settings.PREF_KEY_LONGPRESS_TIMEOUT,
-                default = 300,
-                range = 100.0f..700.0f,
-                hardRange = 25.0f..1200.0f,
-                transform = { it.roundToInt() },
-                indicator = { resources.getString(R.string.abbreviation_unit_milliseconds, "$it") },
-                grouping = SettingItemGrouping.GroupAlone,
-                steps = 23
-            )
-        },
 
         userSettingDecorationOnly {
             SmallSettingsHeading(stringResource(R.string.swipe_settings_configure_shortcuts))
