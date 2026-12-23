@@ -882,12 +882,12 @@ fun SettingSliderSharedPrefsInt(
 }
 
 @Composable
-fun ScrollableList(modifier: Modifier = Modifier, spacing: Dp = 0.dp, horizontalAlignment: Alignment.Horizontal = Alignment.Start, content: @Composable () -> Unit) {
+fun ScrollableList(modifier: Modifier = Modifier, spacing: Dp = 0.dp, horizontalAlignment: Alignment.Horizontal = Alignment.Start, fillMaxSize: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val scrollState = rememberScrollState()
 
     Column(
         modifier = modifier
-            .fillMaxSize()
+            .let { if(fillMaxSize) it.fillMaxSize() else it }
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(spacing),
         horizontalAlignment = horizontalAlignment

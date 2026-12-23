@@ -585,7 +585,7 @@ fun LanguageScreen(localeString: String = "en", navController: NavHostController
                 if (multilingualBucket.value.contains(localeString)) {
                     otherLocales.forEach { otherLocale ->
                         SettingToggleRaw(
-                            otherLocale.toLocale().getDisplayName(displayLocale.platformLocale),
+                            Subtypes.getLocaleDisplayName(otherLocale.toLocale(), displayLocale.platformLocale),
                             enabled = multilingualBucket.value.contains(otherLocale),
                             setValue = {
                                 multilingualBucket.setValue(

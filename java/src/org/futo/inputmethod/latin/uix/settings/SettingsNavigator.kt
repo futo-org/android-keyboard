@@ -212,8 +212,9 @@ fun SettingsNavigator(
                                     navController.navigateUp()
                                 }) {
                                     Surface(color = MaterialTheme.colorScheme.surfaceBright, shape = RoundedCornerShape(32.dp)) {
-                                        Column(Modifier.padding(8.dp)) {
+                                        ScrollableList(Modifier.padding(8.dp), fillMaxSize = false) {
                                             d.component()
+
                                             TextButton(onClick = {
                                                 navController.navigateUp()
                                             }, modifier = Modifier.align(Alignment.End)) {

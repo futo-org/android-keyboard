@@ -423,7 +423,10 @@
     <!-- Long-press keys, or otherwise called secondary keys, more keys, additional keys -->
     <string name="morekey_settings_title">Long-Press Keys &amp; Spacebar</string>
     <string name="morekey_settings_subtitle">Configure long-press duration, how to order letters/symbols, and behavior of spacebar and delete key.</string>
-    <string name="morekey_settings_layout">Layout of long-press keys</string>
+    <string name="morekey_settings_layout2">Long-press layout on letter keys</string>
+    <string name="morekey_settings_layout2_subtitle_customized">Advanced customizations have been applied</string>
+    <string name="morekey_settings_layout_number_keys_priority_toggle">Numbers first</string>
+    <string name="morekey_settings_layout_advanced_editor">Advanced editor</string>
     <string name="morekey_settings_reset">Reset to default</string>
     <string name="morekey_settings_move_kind_up">Move up</string>
     <string name="morekey_settings_move_kind_down">Move down</string>
@@ -468,13 +471,14 @@
     <string name="morekey_settings_kind_numbers_example">e.g. [1] on [q]</string>
     <string name="morekey_settings_kind_language_keys">Language keys</string>
     <!-- This example can be adjusted per language for better understanding -->
-    <string name="morekey_settings_kind_language_keys_example">e.g. [ñ] on [n] in Spanish</string>
+    <string name="morekey_settings_kind_language_keys_example">Letters with accents, e.g. [ñ] on [n] in Spanish</string>
     <string name="morekey_settings_kind_symbols">Symbols</string>
     <string name="morekey_settings_kind_symbols_example">e.g. [@] on [a]</string>
     <string name="morekey_settings_kind_actions">Quick actions</string>
     <string name="morekey_settings_kind_actions_example">e.g. [Copy] on [c]</string>
-    <string name="morekey_settings_kind_misc_common">Misc. letters from common languages</string>
-    <string name="morekey_settings_kind_misc_common_example">e.g. [ß] on [s] in all Latin script languages</string>
+    <string name="morekey_settings_kind_misc_common2">Optional accents</string>
+    <string name="morekey_settings_kind_misc_common_example2">e.g. [ß] on [s] even in English</string>
+    <string name="morekey_settings_multilingual_tip">Multilingual typing is enabled, this will merge accented letters of: %s</string>
 
     <!-- typing settings -->
     <string name="typing_settings_title">Typing preferences</string>

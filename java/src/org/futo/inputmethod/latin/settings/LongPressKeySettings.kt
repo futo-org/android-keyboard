@@ -22,7 +22,7 @@ fun LongPressKey.name(resources: Resources): String {
         LongPressKey.LanguageKeys -> resources.getString(R.string.morekey_settings_kind_language_keys)
         LongPressKey.Symbols -> resources.getString(R.string.morekey_settings_kind_symbols)
         LongPressKey.QuickActions -> resources.getString(R.string.morekey_settings_kind_actions)
-        LongPressKey.MiscLetters -> resources.getString(R.string.morekey_settings_kind_misc_common)
+        LongPressKey.MiscLetters -> resources.getString(R.string.morekey_settings_kind_misc_common2)
     }
 }
 fun LongPressKey.description(resources: Resources): String {
@@ -31,7 +31,7 @@ fun LongPressKey.description(resources: Resources): String {
         LongPressKey.LanguageKeys -> resources.getString(R.string.morekey_settings_kind_language_keys_example)
         LongPressKey.Symbols -> resources.getString(R.string.morekey_settings_kind_symbols_example)
         LongPressKey.QuickActions -> resources.getString(R.string.morekey_settings_kind_actions_example)
-        LongPressKey.MiscLetters -> resources.getString(R.string.morekey_settings_kind_misc_common_example)
+        LongPressKey.MiscLetters -> resources.getString(R.string.morekey_settings_kind_misc_common_example2)
     }
 }
 

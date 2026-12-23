@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.os.Vibrator
 import android.view.HapticFeedbackConstants
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -51,6 +52,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalTextInputService
 import androidx.compose.ui.platform.LocalView
@@ -90,7 +92,10 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.delay
 import org.futo.inputmethod.accessibility.AccessibilityUtils
 import org.futo.inputmethod.engine.IMESettingsMenu
+import org.futo.inputmethod.latin.MultilingualBucketSetting
 import org.futo.inputmethod.latin.R
+import org.futo.inputmethod.latin.Subtypes
+import org.futo.inputmethod.latin.localeFromString
 import org.futo.inputmethod.latin.settings.LongPressKey
 import org.futo.inputmethod.latin.settings.LongPressKeyLayoutSetting
 import org.futo.inputmethod.latin.settings.Settings
@@ -131,6 +136,7 @@ import org.futo.inputmethod.latin.uix.settings.UserSettingDialog
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.render
 import org.futo.inputmethod.latin.uix.settings.useDataStore
+import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsInt
 import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
@@ -410,131 +416,249 @@ private fun DraggableSettingItem(idx: Int, item: LongPressKey, moveItem: (LongPr
     }
 }
 
+// true if ordering is met, false if not met, null if either element missing
+private fun<T> List<T>.orderedSuchly(a: T, b: T): Boolean? {
+    val ia = indexOf(a)
+    val ib = indexOf(b)
+    if(ia == -1 || ib == -1) return null
+    return ib > ia
+}
+
+private fun<T> List<T>.indexOfLast(v: List<T>) = v.maxOf { indexOf(it) }
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LongPressKeyLayoutEditor(context: Context, setting: DataStoreItem<String>) {
-    val resources = LocalResources.current
-    Row(Modifier.padding(16.dp)) {
-        Text(stringResource(R.string.morekey_settings_layout), style = Typography.Heading.Medium, modifier = Modifier
-            .align(CenterVertically)
-            .weight(1.0f))
+private fun LongPressKeyLayoutEditor(expanded: Boolean) {
+    val context = LocalContext.current
+    val setting = useDataStore(LongPressKeyLayoutSetting)
 
-        Spacer(Modifier.width(4.dp))
+    val items = setting.value.toLongPressKeyLayoutItems()
+    val isOrderedCorrectly =
+        items.contains(LongPressKey.LanguageKeys) &&
+                items.orderedSuchly(LongPressKey.LanguageKeys, LongPressKey.Symbols) != false &&
+                items.orderedSuchly(LongPressKey.Numbers, LongPressKey.Symbols) != false &&
+                items.orderedSuchly(LongPressKey.LanguageKeys, LongPressKey.MiscLetters) != false &&
+                items.orderedSuchly(LongPressKey.LanguageKeys, LongPressKey.Symbols) != false &&
+                items.orderedSuchly(LongPressKey.LanguageKeys, LongPressKey.QuickActions) != false &&
+                items.orderedSuchly(LongPressKey.Symbols, LongPressKey.QuickActions) != false
 
-        Button(onClick = {
+
+    if(!expanded) {
+        val nav = LocalNavController.current
+        NavigationItem(
+            title = stringResource(R.string.morekey_settings_layout2),
+            subtitle = if(!isOrderedCorrectly) {
+                stringResource(R.string.morekey_settings_layout2_subtitle_customized)
+            } else null,
+            style = NavigationItemStyle.Misc,
+            grouping = SettingItemGrouping.GroupMid,
+            navigate = {
+                nav?.navigate(PrivateNavPaths.LongPressKeyLayout)
+            },
+            iconographySpace = false
+        )
+        return
+    }
+
+    val numberKeysHasPriority = items.getOrNull(0) == LongPressKey.Numbers
+    val numbersActive = items.contains(LongPressKey.Numbers)
+    val symbolsActive = items.contains(LongPressKey.Symbols)
+    val actionsActive = items.contains(LongPressKey.QuickActions)
+    val miscAccentsActive = items.contains(LongPressKey.MiscLetters)
+    val simpleEditor = remember { mutableStateOf(isOrderedCorrectly) }
+
+    ScreenTitle(stringResource(R.string.morekey_settings_layout2), centered = true)
+
+    val displayLocale = LocalLocale.current
+    val multilingualBucket = useDataStoreValue(MultilingualBucketSetting)
+    if(multilingualBucket.size >= 2) {
+        Tip(stringResource(R.string.morekey_settings_multilingual_tip, multilingualBucket.joinToString(", ") {
+            Subtypes.getLocaleDisplayName(localeFromString(it), displayLocale.platformLocale)
+        }), TipKind.Info)
+    }
+
+    if(simpleEditor.value) {
+        SettingToggleRaw(
+            stringResource(R.string.morekey_settings_layout_number_keys_priority_toggle),
+            enabled = numberKeysHasPriority,
+            setValue = { priority ->
+                setting.setValue(items.toMutableList().also {
+                    it.remove(LongPressKey.Numbers)
+                    it.add(if(priority) 0 else it.indexOf(LongPressKey.LanguageKeys)+1, LongPressKey.Numbers)
+                }.toEncodedString())
+            },
+            disabled = !numbersActive,
+            iconographySpace = false,
+        )
+
+        val valueSetterFor = {insertAfter: List<LongPressKey>, value: LongPressKey ->
+            { enable: Boolean ->
+                setting.setValue(items.toMutableList().also {
+                    if(enable) it.add(it.indexOfLast(insertAfter) + 1, value)
+                    else it.remove(value)
+                }.toEncodedString())
+            }
+        }
+
+        SettingToggleRaw(
+            stringResource(R.string.morekey_settings_kind_numbers),
+            subtitle = stringResource(R.string.morekey_settings_kind_numbers_example),
+            enabled = numbersActive,
+            setValue = valueSetterFor(listOf(LongPressKey.LanguageKeys), LongPressKey.Numbers),
+            iconographySpace = false,
+        )
+
+
+        SettingToggleRaw(
+            stringResource(R.string.morekey_settings_kind_symbols),
+            subtitle = stringResource(R.string.morekey_settings_kind_symbols_example),
+            enabled = symbolsActive,
+            setValue = valueSetterFor(listOf(LongPressKey.LanguageKeys, LongPressKey.Numbers), LongPressKey.Symbols),
+            iconographySpace = false,
+        )
+
+        SettingToggleRaw(
+            stringResource(R.string.morekey_settings_kind_actions),
+            subtitle = stringResource(R.string.morekey_settings_kind_actions_example),
+            enabled = actionsActive,
+            setValue = valueSetterFor(listOf(LongPressKey.LanguageKeys, LongPressKey.Numbers, LongPressKey.Symbols), LongPressKey.QuickActions),
+            iconographySpace = false,
+        )
+
+        SettingToggleRaw(
+            stringResource(R.string.morekey_settings_kind_misc_common2),
+            subtitle = stringResource(R.string.morekey_settings_kind_misc_common_example2),
+            enabled = miscAccentsActive,
+            setValue = valueSetterFor(listOf(LongPressKey.LanguageKeys, LongPressKey.Numbers, LongPressKey.Symbols, LongPressKey.QuickActions), LongPressKey.MiscLetters),
+            iconographySpace = false,
+        )
+
+        TextButton(onClick = {
+            simpleEditor.value = false
+        }) {
+            Text(stringResource(R.string.morekey_settings_layout_advanced_editor))
+        }
+    } else {
+        val resources = LocalResources.current
+
+        val dragIcon: @Composable () -> Unit = {
+            Icon(Icons.Default.Menu, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
+        }
+
+
+        val moveItem: (item: LongPressKey, direction: Int) -> Unit = { item, direction ->
+            val oldItems = context.getSettingBlocking(LongPressKeyLayoutSetting).toLongPressKeyLayoutItems()
+            val oldIdx = oldItems.indexOf(item)
+
+            val insertIdx = (oldIdx + direction).coerceAtLeast(0).coerceAtMost(oldItems.size - 1)
+
+            val newItems = oldItems.filter { it != item }.toMutableList().apply {
+                add(insertIdx, item)
+            }.toEncodedString()
+
+            setting.setValue(newItems)
+        }
+
+        val disable: (item : LongPressKey) -> Unit = { item ->
+            if(item == LongPressKey.LanguageKeys) {
+                Toast.makeText(context, "Language keys should not be disabled", Toast.LENGTH_SHORT).show()
+            } else {
+                val oldItems = context.getSettingBlocking(LongPressKeyLayoutSetting)
+                    .toLongPressKeyLayoutItems()
+                val newItems = oldItems.filter { it != item }.toEncodedString()
+                setting.setValue(newItems)
+            }
+        }
+
+        val enable: (item : LongPressKey) -> Unit = { item ->
+            val oldItems = context.getSettingBlocking(LongPressKeyLayoutSetting).toLongPressKeyLayoutItems()
+
+            val newItems = oldItems.filter { it != item }.toMutableList().apply {
+                add(item)
+            }.toEncodedString()
+
+            setting.setValue(newItems)
+        }
+
+        if(items.isNotEmpty()) {
+            Text(
+                stringResource(R.string.morekey_settings_active),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+            Column(Modifier.semantics {
+                collectionInfo = CollectionInfo(
+                    rowCount = items.size,
+                    columnCount = 1
+                )
+                contentDescription = resources.getString(R.string.morekey_settings_active)
+            }) {
+                items.forEachIndexed { i, v ->
+                    key(v.ordinal) {
+                        DraggableSettingItem(
+                            idx = i,
+                            item = v,
+                            moveItem = moveItem,
+                            disable = disable,
+                            dragIcon = dragIcon,
+                            limits = items.indices
+                        )
+                    }
+                }
+            }
+        }
+
+        val inactiveEntries = LongPressKey.entries.filter { !items.contains(it) }
+        if(inactiveEntries.isNotEmpty()) {
+            Text(
+                stringResource(R.string.morekey_settings_inactive),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+            Column(Modifier.semantics {
+                collectionInfo = CollectionInfo(
+                    rowCount = inactiveEntries.size,
+                    columnCount = 1
+                )
+                contentDescription = resources.getString(R.string.morekey_settings_inactive)
+            }) {
+                inactiveEntries.forEach {
+                    SettingItem(
+                        title = it.name(resources),
+                        subtitle = it.description(resources),
+                        modifier = Modifier.clearAndSetSemantics {
+                            contentDescription = it.name(resources)
+
+                            onClick(label = resources.getString(R.string.morekey_settings_reactivate)) {
+                                enable(it)
+                                true
+                            }
+                        }
+                    ) {
+                        IconButton(onClick = { enable(it) }) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = stringResource(R.string.morekey_settings_reactivate)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        TextButton(onClick = {
             setting.setValue(LongPressKeyLayoutSetting.default)
+            simpleEditor.value = true
         }) {
             Text(stringResource(R.string.morekey_settings_reset))
         }
     }
 
 
-    val dragIcon: @Composable () -> Unit = {
-        Icon(Icons.Default.Menu, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
-    }
-
-    val items = setting.value.toLongPressKeyLayoutItems()
-
-    val moveItem: (item: LongPressKey, direction: Int) -> Unit = { item, direction ->
-        val oldItems = context.getSettingBlocking(LongPressKeyLayoutSetting).toLongPressKeyLayoutItems()
-        val oldIdx = oldItems.indexOf(item)
-
-        val insertIdx = (oldIdx + direction).coerceAtLeast(0).coerceAtMost(oldItems.size - 1)
-
-        val newItems = oldItems.filter { it != item }.toMutableList().apply {
-            add(insertIdx, item)
-        }.toEncodedString()
-
-        setting.setValue(newItems)
-    }
-
-    val disable: (item : LongPressKey) -> Unit = { item ->
-        val oldItems = context.getSettingBlocking(LongPressKeyLayoutSetting).toLongPressKeyLayoutItems()
-
-        val newItems = oldItems.filter { it != item }.toEncodedString()
-
-        setting.setValue(newItems)
-
-    }
-
-    val enable: (item : LongPressKey) -> Unit = { item ->
-        val oldItems = context.getSettingBlocking(LongPressKeyLayoutSetting).toLongPressKeyLayoutItems()
-
-        val newItems = oldItems.filter { it != item }.toMutableList().apply {
-            add(item)
-        }.toEncodedString()
-
-        setting.setValue(newItems)
-    }
-
-    if(items.isNotEmpty()) {
-        Text(
-            stringResource(R.string.morekey_settings_active),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-        Column(Modifier.semantics {
-            collectionInfo = CollectionInfo(
-                rowCount = items.size,
-                columnCount = 1
-            )
-            contentDescription = resources.getString(R.string.morekey_settings_active)
-        }) {
-            items.forEachIndexed { i, v ->
-                key(v.ordinal) {
-                    DraggableSettingItem(
-                        idx = i,
-                        item = v,
-                        moveItem = moveItem,
-                        disable = disable,
-                        dragIcon = dragIcon,
-                        limits = items.indices
-                    )
-                }
-            }
-        }
-    }
-
-    val inactiveEntries = LongPressKey.entries.filter { !items.contains(it) }
-    if(inactiveEntries.isNotEmpty()) {
-        Text(
-            stringResource(R.string.morekey_settings_inactive),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-        Column(Modifier.semantics {
-            collectionInfo = CollectionInfo(
-                rowCount = inactiveEntries.size,
-                columnCount = 1
-            )
-            contentDescription = resources.getString(R.string.morekey_settings_inactive)
-        }) {
-            inactiveEntries.forEach {
-                SettingItem(
-                    title = it.name(resources),
-                    subtitle = it.description(resources),
-                    modifier = Modifier.clearAndSetSemantics {
-                        contentDescription = it.name(resources)
-
-                        onClick(label = resources.getString(R.string.morekey_settings_reactivate)) {
-                            enable(it)
-                            true
-                        }
-                    }
-                ) {
-                    IconButton(onClick = { enable(it) }) {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = stringResource(R.string.morekey_settings_reactivate)
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 private object PrivateNavPaths {
+    val LongPressKeyLayout = "longpresskey_dialog"
     val AutoSpaces = "autospaces_dialog"
     val SpacebarShortcut = "spacebarshortcut_dialog"
     val BackspaceShortcut = "backspaceshortcut_dialog"
@@ -930,6 +1054,10 @@ val PreferencesSettingsMenu = UserSettingsMenu(
 
         UserSettingDialog(PrivateNavPaths.AutoSpaces) {
             AutoSpacesSetting(true)
+        },
+
+        UserSettingDialog(PrivateNavPaths.LongPressKeyLayout) {
+            LongPressKeyLayoutEditor(expanded = true)
         }
     ),
     settings = listOf(
@@ -940,6 +1068,10 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             grouping = SettingItemGrouping.GroupFirst,
             iconographySpace = false,
         ).copy(searchTags = R.string.morekey_settings_show_hints_tags),
+
+        UserSetting(name = R.string.morekey_settings_layout2) {
+            LongPressKeyLayoutEditor(expanded = false)
+        },
 
         userSettingToggleSharedPrefs(
             title = R.string.keyboard_settings_period_key2,
@@ -1147,15 +1279,6 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             )
         },
 
-        // TODO: Might not work well for showing up in search
-        UserSetting(name = R.string.morekey_settings_layout) {
-            val context = LocalContext.current
-            val setting = useDataStore(LongPressKeyLayoutSetting)
-            LongPressKeyLayoutEditor(
-                context = context,
-                setting = setting,
-            )
-        },
 
         /*userSettingNavigationItem(
             title = R.string.size_settings_title,
