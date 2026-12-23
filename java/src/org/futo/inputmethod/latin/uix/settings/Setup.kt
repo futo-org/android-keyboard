@@ -146,7 +146,7 @@ fun SetupChangeDefaultIME(doublePackage: Boolean = true) {
     SetupContainer {
         Column {
             if(doublePackage) {
-                Tip(stringResource(R.string.setup_warning_multiple_versions))
+                Tip(stringResource(R.string.setup_warning_multiple_versions), TipKind.Warning)
             }
 
             Step(fraction = 2.0f/3.0f, text = stringResource(R.string.setup_step_2))

@@ -61,7 +61,7 @@ fun ProjectInfoView(
     ScrollableList {
         ScreenTitle(
             stringResource(R.string.credits_menu_project_information_title, info.name),
-            showBack = true, navController
+            showBack = true
         )
 
         Text(
@@ -233,7 +233,7 @@ val CreditsScreenLite = UserSettingsMenu(
 fun CreditsScreen(navController: NavHostController = rememberNavController()) {
     val context = LocalContext.current
     ScrollableList {
-        ScreenTitle(stringResource(R.string.credits_menu_title), showBack = true, navController)
+        ScreenTitle(stringResource(R.string.credits_menu_title), showBack = true)
 
         SpacedColumn(
             24.dp,

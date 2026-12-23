@@ -18,6 +18,7 @@ import org.futo.inputmethod.latin.uix.setSetting
 import org.futo.inputmethod.latin.uix.settings.NavigationItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
@@ -85,7 +86,7 @@ val HelpMenu = UserSettingsMenu(
             Tip(stringResource(
                     R.string.help_menu_version_tip,
                     BuildConfig.VERSION_NAME
-                ))
+                ), TipKind.Info)
         },
 
         userSettingNavigationItem(

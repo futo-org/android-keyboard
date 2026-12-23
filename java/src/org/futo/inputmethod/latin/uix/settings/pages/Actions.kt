@@ -176,7 +176,7 @@ val ActionsScreen = UserSettingsMenu(
 @Composable
 fun ActionEditorScreen(navController: NavHostController = rememberNavController()) {
     Column {
-        ScreenTitle(stringResource(R.string.action_editor_title), showBack = true, navController)
+        ScreenTitle(stringResource(R.string.action_editor_title), showBack = true)
         ActionsEditor { }
     }
 }

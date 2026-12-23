@@ -67,7 +67,7 @@ private fun TextEdit(name: String, type: Int, imeOptions: Int? = null, imeAction
 fun DevEditTextVariationsScreen(navController: NavHostController = rememberNavController()) {
 
     ScrollableList {
-        ScreenTitle("Text Edit Variations", showBack = true, navController)
+        ScreenTitle("Text Edit Variations", showBack = true)
 
         TextEdit("multi lines none",
             EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE or EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT,

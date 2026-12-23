@@ -60,6 +60,7 @@ import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScreenTitleWithIcon
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.uix.settings.pages.DevAutoAcceptThemeImport
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.theme.StatusBarColorSetter
@@ -94,7 +95,7 @@ data class InputLanguage(
 
 fun getActiveLanguages(context: Context): List<InputLanguage> {
     SubtypeLocaleUtils.init(context)
-    return context.getSettingBlocking(SubtypesSetting)
+    return context.getSetting(SubtypesSetting)
         .let { Subtypes.layoutsMappedByLanguage(it) }
         .map {
         InputLanguage(
@@ -138,7 +139,7 @@ fun SettingsImportScreen(
             Text(stringResource(R.string.resource_importer_importing_cfg), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp))
         } else {
             if(metadata.isNewer) {
-                Tip("⚠\uFE0F " + stringResource(R.string.resource_importer_warning_cfg_backup_newer_version))
+                Tip(stringResource(R.string.resource_importer_warning_cfg_backup_newer_version), TipKind.Warning)
             }
             Text(stringResource(R.string.resource_importer_file_info, metadata.dateExported.toString()),
                 modifier = Modifier.padding(16.dp, 8.dp))
@@ -175,10 +176,10 @@ fun ImportScreen(fileKind: FileKindAndInfo, onApply: (FileKindAndInfo, InputMeth
 
         if(fileKind.kind == FileKind.Invalid) {
             if(fileKind.invalidKindHint == InvalidFileHint.ImportedWordListInsteadOfDict) {
-                Text(stringResource(R.string.resource_importer_error_wordlist_1))
-                Tip(stringResource(R.string.resource_importer_error_wordlist_2))
+                Tip(stringResource(R.string.resource_importer_error_wordlist_1), TipKind.Error)
+                Tip(stringResource(R.string.resource_importer_error_wordlist_2), TipKind.Info)
             } else {
-                Text(stringResource(R.string.resource_importer_error_invalid_fiile))
+                Tip(stringResource(R.string.resource_importer_error_invalid_fiile), TipKind.Error)
             }
 
             NavigationItem(
@@ -211,11 +212,10 @@ fun ImportScreen(fileKind: FileKindAndInfo, onApply: (FileKindAndInfo, InputMeth
                     if(fileKind.locale != null) {
                         it.filter { it.tag.lowercase() == fileKind.locale.lowercase() || it.tag.split("_")[0].lowercase() == fileKind.locale.split("_")[0].lowercase() }.let {
                             if(it.isEmpty()) {
-                                Tip("⚠\uFE0F " +
-                                    stringResource(
+                                Tip(stringResource(
                                         R.string.resource_importer_warning_language_missing,
                                         fileKind.locale
-                                    ))
+                                ), TipKind.Error)
                                 getActiveLanguages(context)
                             } else {
                                 it
@@ -778,7 +778,7 @@ class ImportResourceActivity : ComponentActivity() {
 
                 val errors = item.v.config?.errors ?: ""
                 if(item.v.meta.isNewer || errors.isNotEmpty()) {
-                    Tip("⚠\uFE0F " + stringResource(R.string.theme_settings_warning_newer_version))
+                    Tip(stringResource(R.string.theme_settings_warning_newer_version), TipKind.Warning)
                 }
 
                 if(errors.isNotEmpty()) {

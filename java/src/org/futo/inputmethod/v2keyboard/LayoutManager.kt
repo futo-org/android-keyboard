@@ -7,7 +7,11 @@ import com.charleskorn.kaml.AnchorsAndAliases
 import com.charleskorn.kaml.PolymorphismStyle
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
-import kotlinx.serialization.Serializable
+import com.charleskorn.kaml.YamlList
+import com.charleskorn.kaml.YamlMap
+import com.charleskorn.kaml.YamlScalar
+import com.charleskorn.kaml.yamlList
+import com.charleskorn.kaml.yamlMap
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.modules.SerializersModule
@@ -20,7 +24,6 @@ import org.futo.inputmethod.latin.uix.settings.pages.CustomLayout
 import org.futo.inputmethod.latin.uix.settings.pages.getCustomLayout
 import java.util.Locale
 
-@Serializable
 data class Mappings(
     val languages: Map<String, List<String>>
 )
@@ -53,7 +56,7 @@ object LayoutManager {
 
         localeToLayoutsMappings = parseMappings(context, "layouts/mapping.yaml").languages.mapKeys {
             localeFromString(it.key)
-        }
+        }.mapValues { it.value.distinct() }
 
         localeNames = parseNames(context, "layouts/names.yaml").mapKeys {
             localeFromString(it.key)
@@ -139,11 +142,40 @@ object LayoutManager {
     }
 }
 
+private class MappingsParser {
+    private val layoutSet = mutableSetOf<String>()
+    private fun addRecursively(list: YamlList) {
+        list.items.forEach {
+            if(it is YamlList) {
+                addRecursively(it)
+            } else if(it is YamlScalar) {
+                layoutSet.add(it.content)
+            }
+        }
+    }
+
+    fun parse(yamlString: String): Mappings {
+        val node = yaml.parseToYamlNode(yamlString)
+        val mappings = node.yamlMap.get<YamlMap>("languages")!!
+
+        val languages = mutableMapOf<String, List<String>>()
+
+        mappings.entries.forEach {
+            layoutSet.clear()
+            addRecursively(it.value.yamlList)
+
+            val language = it.key.content
+            languages[language] = layoutSet.toList()
+        }
+
+        return Mappings(languages)
+    }
+}
+
 private fun parseMappings(context: Context, mappingsPath: String): Mappings {
     return context.assets.open(mappingsPath).use { inputStream ->
         val yamlString = inputStream.bufferedReader().use { it.readText() }
-
-        yaml.decodeFromString(Mappings.serializer(), yamlString)
+        MappingsParser().parse(yamlString)
     }
 }
 

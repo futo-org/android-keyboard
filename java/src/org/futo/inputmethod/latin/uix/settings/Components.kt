@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,9 +17,9 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,21 +28,25 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -50,10 +55,13 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -65,19 +73,25 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
@@ -88,13 +102,10 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -104,11 +115,12 @@ import org.futo.inputmethod.latin.uix.LocalKeyboardScheme
 import org.futo.inputmethod.latin.uix.LocalNavController
 import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.getSettingBlocking
+import org.futo.inputmethod.latin.uix.settings.BorderShineKind.None
 import org.futo.inputmethod.latin.uix.theme.Typography
 import kotlin.math.pow
 
 @Composable
-fun ScreenTitle(title: String, showBack: Boolean = false, navController: NavHostController? = LocalNavController.current ?: rememberNavController()) {
+fun ScreenTitle(title: String, showBack: Boolean = false, centered: Boolean = false, navController: NavHostController? = LocalNavController.current ?: rememberNavController()) {
     val rowModifier = if(showBack) {
         Modifier
             .fillMaxWidth()
@@ -118,7 +130,7 @@ fun ScreenTitle(title: String, showBack: Boolean = false, navController: NavHost
     } else {
         Modifier.fillMaxWidth()
     }
-    Row(modifier = rowModifier) {
+    Row(modifier = rowModifier, horizontalArrangement = if(centered) { Arrangement.Center } else { Arrangement.Start }) {
         Spacer(modifier = Modifier.width(16.dp))
 
         if(showBack) {
@@ -144,54 +156,53 @@ fun ScreenTitleWithIcon(title: String, painter: Painter) {
     }
 }
 
-@Composable
-@Preview
-fun Tip(text: String = "This is an example tip") {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp), shape = RoundedCornerShape(4.dp)
-    ) {
-        Text(
-            text,
-            modifier = Modifier.padding(8.dp),
-            style = Typography.Body.RegularMl,
-            color = MaterialTheme.colorScheme.onPrimaryContainer
-        )
-    }
+enum class TipKind(val icon: ImageVector?, val header: Int?, val bgColor: (ColorScheme) -> Color) {
+    Info(Icons.Default.Info, R.string.settings_tip_kind_tip, { it.surfaceContainerHigh }),
+    Warning(Icons.Default.Warning, R.string.settings_tip_kind_warning, { it.primaryContainer }),
+    Error(Icons.Default.Close, R.string.settings_tip_kind_error, { it.errorContainer }),
+    None(null, null, { it.surfaceContainerHigh }),
+    WhatsNew(null, R.string.settings_tip_kind_news, { it.primaryContainer })
 }
 
 @Composable
-@Preview
-fun WarningTip(text: String = "This is an example tip") {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp), shape = RoundedCornerShape(4.dp)
-    ) {
+fun Tip(text: String, kind: TipKind, onAction: (() -> Unit)? = null, actionText: Int = R.string.settings_whats_new_read_more, onDismiss: (() -> Unit)? = null, dismissText: Int = R.string.manual_update_notice_dismiss_notice_button) {
+    val bgColor = kind.bgColor(MaterialTheme.colorScheme)
+    val fgColor = contentColorFor(bgColor)
 
-        Text(
-            buildAnnotatedString {
-                appendInlineContent("icon")
-                append(' ')
-                append(text)
-            },
-            modifier = Modifier.padding(8.dp),
-            style = Typography.Body.RegularMl,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            inlineContent = mapOf(
-                "icon" to InlineTextContent(
-                    Placeholder(
-                        width = with(LocalDensity.current) { 24.dp.toPx().toSp() },
-                        height = with(LocalDensity.current) { 24.dp.toPx().toSp() },
-                        placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                    )
-                ){
-                    Icon(Icons.Default.Warning, contentDescription = null)
+    Surface(
+        color = bgColor, modifier = Modifier
+            .fillMaxWidth()
+            .padding(6.dp), shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if(kind.icon != null && kind.header != null)
+                Row(Modifier.align(Alignment.CenterHorizontally).alpha(0.67f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(kind.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(kind.header), style = Typography.SmallMl.copy(fontWeight = FontWeight.Medium))
                 }
-            ))
+            Text(
+                text,
+                style = Typography.Body.RegularMl,
+                color = fgColor
+            )
+            Row(Modifier.align(Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if(onAction != null) {
+                    Button(onClick = onAction) {
+                        Text(stringResource(actionText))
+                    }
+                }
+
+                if(onDismiss != null) {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(dismissText))
+                    }
+                }
+            }
+        }
     }
 }
+
+
 
 @Composable
 fun SpacedColumn(gap: Dp, modifier: Modifier = Modifier, horizontalAlignment: Alignment.Horizontal = Alignment.Start, content: @Composable ColumnScope.() -> Unit) {
@@ -200,6 +211,210 @@ fun SpacedColumn(gap: Dp, modifier: Modifier = Modifier, horizontalAlignment: Al
     }
 }
 
+enum class SettingItemGroupingDirection(val prepadding: PaddingValues, val postpadding: PaddingValues) {
+    Vertical(PaddingValues(8.dp, 1.5.dp), PaddingValues(12.dp, 4.dp)),
+    Horizontal(PaddingValues(1.5.dp, 8.dp), PaddingValues(4.dp, 12.dp)),
+}
+
+enum class SettingItemGrouping(val drawBg: Boolean, val startAway: Boolean, val endAway: Boolean) {
+    None(false, false, false),
+    GroupFirst(true, true, false),
+    GroupMid(true, false, false),
+    GroupLast(true, false, true),
+    GroupAlone(true, true, true);
+
+    companion object {
+        fun forItem(i: Int, len: Int) = when {
+            i == 0 && i == len-1 -> GroupAlone
+            i == 0 -> GroupFirst
+            i == len-1 -> GroupLast
+            else -> GroupMid
+        }
+    }
+
+    @Composable
+    fun effective() = when {
+        this == None -> this
+        LocalIsInSearch.current -> None
+        else -> this
+    }
+
+    val verticalShine = when {
+        startAway && endAway -> BorderShineKind.OutwardBoth
+        startAway -> BorderShineKind.OutwardTop
+        endAway -> BorderShineKind.OutwardBottom
+        else -> BorderShineKind.None
+    }
+
+    val verticalShape = RoundedCornerShape(
+        if(startAway) 16.dp else 2.dp,
+        if(startAway) 16.dp else 2.dp,
+        if(endAway) 16.dp else 2.dp,
+        if(endAway) 16.dp else 2.dp,
+    )
+    val horizontalShape = RoundedCornerShape(
+        if(startAway) 16.dp else 2.dp,
+        if(endAway) 16.dp else 2.dp,
+        if(endAway) 16.dp else 2.dp,
+        if(startAway) 16.dp else 2.dp,
+    )
+
+    val verticalGap = PaddingValues(
+        0.dp,
+        if(startAway) 8.dp else 0.dp,
+        0.dp,
+        if(endAway) 8.dp else 0.dp
+    )
+    val horizontalGap = PaddingValues(
+        if(startAway) 8.dp else 0.dp,
+        0.dp,
+        if(endAway) 8.dp else 0.dp,
+        0.dp
+    )
+}
+
+val LocalIsInSearch = compositionLocalOf { false }
+val LocalAddIconographySpace = compositionLocalOf { true }
+@Composable
+fun SmallSettingsHeading(title: String, inSettingItemSurface: Boolean = false,) {
+    Text(title, style = Typography.SmallMl.copy(fontWeight = FontWeight.Medium), modifier = Modifier.padding(24.dp, 8.dp, 16.dp, 0.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+
+@Composable
+fun SmallSettingsSubtext(title: String) {
+    Text(title, style = Typography.SmallMl.copy(fontWeight = FontWeight.Normal), modifier = Modifier.padding(24.dp, 8.dp, 16.dp, 0.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+enum class BorderShineColorToken {
+    Bright,
+    Dark,
+    BrightTransparent,
+    DarkTransparent;
+
+
+    @Composable
+    fun resolve(): Color = when(this) {
+        Bright -> LocalKeyboardScheme.current.brightHighlight
+        BrightTransparent -> LocalKeyboardScheme.current.brightHighlight.copy(alpha = 0.0f)
+
+        Dark -> LocalKeyboardScheme.current.darkHighlight
+        DarkTransparent -> LocalKeyboardScheme.current.darkHighlight.copy(alpha = 0.0f)
+    }
+}
+
+enum class BorderShineKind(val topColor: BorderShineColorToken, val bottomColor: BorderShineColorToken) {
+    OutwardTop(BorderShineColorToken.Bright, BorderShineColorToken.BrightTransparent),
+    OutwardBottom(BorderShineColorToken.DarkTransparent, BorderShineColorToken.Dark),
+    OutwardBoth(BorderShineColorToken.Bright, BorderShineColorToken.Dark),
+    InwardTop(BorderShineColorToken.Dark, BorderShineColorToken.DarkTransparent),
+    InwardBottom(BorderShineColorToken.BrightTransparent, BorderShineColorToken.Bright),
+    InwardBoth(BorderShineColorToken.Dark, BorderShineColorToken.Bright),
+    None(BorderShineColorToken.DarkTransparent, BorderShineColorToken.DarkTransparent);
+
+
+    @Composable
+    fun gradient(): Brush {
+        val topColorResolved = topColor.resolve()
+        val bottomColorResolved = bottomColor.resolve()
+        return remember(this, topColorResolved, bottomColorResolved) {
+            if(this == None)
+                SolidColor(Color.Transparent)
+            else
+                Brush.linearGradient(
+                    0.1f to topColorResolved,
+                    0.9f to bottomColorResolved,
+                    start = Offset.Zero,
+                    end = Offset(0.0f, Offset.Infinite.y)
+                )
+        }
+    }
+}
+
+private val NoneBorderStroke = BorderStroke(0.dp, Color.Transparent)
+@Composable
+fun BorderShineKind?.stroke() = if(this == null || this == None) NoneBorderStroke else BorderStroke(Dp.Hairline, gradient())
+
+@Composable
+fun SettingItemSurface(grouping: SettingItemGrouping,
+                       modifier: Modifier = Modifier,
+                       direction: SettingItemGroupingDirection = SettingItemGroupingDirection.Vertical,
+                       background: Color? = null,
+                       backgroundBrush: Brush? = null,
+                       content: @Composable () -> Unit
+) {
+    val effectiveGrouping = grouping.effective()
+
+    val border = when(direction) {
+        SettingItemGroupingDirection.Vertical -> effectiveGrouping.verticalShine.stroke()
+        SettingItemGroupingDirection.Horizontal -> NoneBorderStroke
+    }
+
+    val backgroundColor = background ?: when {
+        effectiveGrouping.drawBg -> MaterialTheme.colorScheme.surfaceBright
+        else -> Color.Transparent
+    }
+
+    val gap = when(direction) {
+        SettingItemGroupingDirection.Vertical -> effectiveGrouping.verticalGap
+        SettingItemGroupingDirection.Horizontal -> effectiveGrouping.horizontalGap
+    }
+
+    val shape = when(direction) {
+        SettingItemGroupingDirection.Vertical -> effectiveGrouping.verticalShape
+        SettingItemGroupingDirection.Horizontal -> effectiveGrouping.horizontalShape
+    }
+
+    Box(Modifier.padding(gap)) {
+        Row(
+            modifier = modifier
+                //.fillMaxWidth()
+                , verticalAlignment = CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.padding(direction.prepadding)
+                    .let {
+                        if(backgroundBrush != null) {
+                            it.background(backgroundBrush, shape)
+                        } else {
+                            it.background(backgroundColor, shape)
+                        }
+                    }
+                    .border(border, shape)
+                    .padding(direction.postpadding)
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingItemTitles(title: String, subtitle: String? = null, subcontent: (@Composable () -> Unit)? = null, modifier: Modifier = Modifier) {
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val subTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    SpacedColumn(0.dp, modifier = modifier) {
+        Text(
+            title,
+            style = Typography.Subheading.MediumMl,
+            color = textColor,
+            modifier = Modifier.heightIn(min = 24.dp)
+        )
+
+        if (subtitle != null) {
+            Text(
+                subtitle,
+                style = Typography.SmallMl,
+                color = subTextColor
+            )
+        } else if (subcontent != null) {
+            subcontent()
+        }
+    }
+}
 
 @Composable
 fun SettingItem(
@@ -212,126 +427,107 @@ fun SettingItem(
     subcontent: (@Composable () -> Unit)? = null,
     compact: Boolean = false,
     onSubmenuNavigate: (() -> Unit)? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
+    background: Color? = null,
+    backgroundBrush: Brush? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val textColor = when(LocalContentColor.current) {
-        MaterialTheme.colorScheme.onPrimary,
-        MaterialTheme.colorScheme.onSecondary,
-        MaterialTheme.colorScheme.onTertiary -> LocalContentColor.current
+    val spaceForIcon = if(LocalIsInSearch.current) true else (iconographySpace ?: LocalAddIconographySpace.current)
+    val effectiveGrouping = grouping.effective()
 
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    val subTextColor = when(textColor) {
-        MaterialTheme.colorScheme.onPrimary,
-        MaterialTheme.colorScheme.onSecondary,
-        MaterialTheme.colorScheme.onTertiary -> textColor.copy(alpha = 0.6f)
-
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(0.dp, if(compact) { 48.dp } else { 68.dp })
-            .let {
-                if(onClick != null && onSubmenuNavigate == null) {
-                    it.clickable(enabled = !disabled, onClick = {
-                        if (!disabled) {
-                            onClick()
-                        }
-                    })
-                } else if(onSubmenuNavigate != null) {
-                    it.clickable(enabled = !disabled, onClick = {
-                        if (!disabled) {
-                            onSubmenuNavigate()
-                        }
-                    })
-                } else {
-                    it
-                }
-            }
-            .height(intrinsicSize = IntrinsicSize.Min),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(Modifier.weight(1.0f).fillMaxHeight().padding(0.dp, 4.dp)) {
-            Spacer(Modifier.width(4.dp))
-            Spacer(Modifier.width(16.dp))
-            Column(
-                modifier = Modifier
-                    .width(48.dp)
-                    .align(Alignment.CenterVertically)
-            ) {
-                Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    if (icon != null) {
-                        icon()
-                    }
-                }
-            }
-
-            Spacer(Modifier.width(12.dp))
-
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .align(Alignment.CenterVertically)
-                    .alpha(
-                        if (disabled) {
-                            0.5f
-                        } else {
-                            1.0f
-                        }
-                    )
-            ) {
-                SpacedColumn(4.dp) {
-                    Text(
-                        title,
-                        style = Typography.Heading.RegularMl,
-                        color = textColor,
-                        modifier = Modifier.heightIn(min = 24.dp)
-                    )
-
-                    if (subtitle != null) {
-                        Text(
-                            subtitle,
-                            style = Typography.SmallMl,
-                            color = subTextColor
-                        )
-                    } else if (subcontent != null) {
-                        subcontent()
-                    }
-                }
-            }
-            if(onSubmenuNavigate != null) { Spacer(Modifier.width(8.dp)) }
-        }
-
-        if(onSubmenuNavigate != null) {
-            VerticalDivider(
-                Modifier.height(64.dp),
-                color = MaterialTheme.colorScheme.outline
-            )
-        } else {
-            Spacer(Modifier.width(4.dp))
-        }
-
-        Row(Modifier.let {
-            if(onSubmenuNavigate != null && onClick != null) {
+    SettingItemSurface(grouping, background = background, backgroundBrush = backgroundBrush, modifier = modifier
+        .heightIn(when {
+            compact -> 48.dp
+            effectiveGrouping.drawBg -> 72.dp
+            else -> 68.dp
+        })
+        .height(intrinsicSize = IntrinsicSize.Min)
+        .let {
+            if(onClick != null && onSubmenuNavigate == null) {
                 it.clickable(enabled = !disabled, onClick = {
-                    if(!disabled) {
+                    if (!disabled) {
                         onClick()
+                    }
+                })
+            } else if(onSubmenuNavigate != null) {
+                it.clickable(enabled = !disabled, onClick = {
+                    if (!disabled) {
+                        onSubmenuNavigate()
                     }
                 })
             } else {
                 it
             }
-        }.fillMaxHeight()) {
-            if(onSubmenuNavigate != null) { Spacer(Modifier.width(8.dp)) }
-            Box(modifier = Modifier.align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
-                content()
+        }
+    ) {
+        Row(verticalAlignment = CenterVertically) {
+            Row(verticalAlignment = CenterVertically, modifier = Modifier.weight(1.0f).fillMaxHeight()) {
+                if(spaceForIcon) {
+                    Column(
+                        modifier = Modifier
+                            .width(48.dp)
+                            .align(CenterVertically)
+                    ) {
+                        Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                            if (icon != null) {
+                                icon()
+                            }
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                } else {
+                    Spacer(Modifier.width(4.dp))
+                }
+
+                SettingItemTitles(title, subtitle, subcontent, modifier = Modifier.padding(
+                    0.dp, if(effectiveGrouping.drawBg) 8.dp else 0.dp
+                ).alpha(if(disabled) 0.5f else 1.0f))
+
+                if (onSubmenuNavigate != null) {
+                    Spacer(Modifier.width(8.dp))
+                }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            if (onSubmenuNavigate != null) {
+                Icon(
+                    Icons.Default.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.outline
+                )
+                Spacer(Modifier.width(4.dp))
+                VerticalDivider(
+                    Modifier.height(32.dp),
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
+
             Spacer(Modifier.width(4.dp))
+
+            Row(Modifier.let {
+                if (onSubmenuNavigate != null && onClick != null) {
+                    it.clickable(enabled = !disabled, onClick = {
+                        if (!disabled) {
+                            onClick()
+                        }
+                    })
+                } else {
+                    it
+                }
+            }.fillMaxHeight()) {
+                if (onSubmenuNavigate != null) {
+                    Spacer(Modifier.width(8.dp))
+                }
+                Box(
+                    modifier = Modifier.align(CenterVertically),
+                    contentAlignment = Alignment.Center
+                ) {
+                    content()
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(Modifier.width(4.dp))
+            }
         }
     }
 }
@@ -346,6 +542,8 @@ fun SettingToggleRaw(
     icon: (@Composable () -> Unit)? = null,
     onSubmenuNavigate: (() -> Unit)? = null,
     compact: Boolean = false,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ) {
     SettingItem(
         title = title,
@@ -368,7 +566,9 @@ fun SettingToggleRaw(
             }
         },
         onSubmenuNavigate = onSubmenuNavigate,
-        compact = compact
+        compact = compact,
+        grouping = grouping,
+        iconographySpace = iconographySpace,
     ) {
         Switch(checked = enabled, onCheckedChange = {
             if (!disabled) {
@@ -387,6 +587,8 @@ fun SettingToggleDataStoreItem(
     disabled: Boolean = false,
     icon: (@Composable () -> Unit)? = null,
     onSubmenuNavigate: (() -> Unit)? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ) {
     val (enabled, setValue) = dataStoreItem
 
@@ -396,7 +598,9 @@ fun SettingToggleDataStoreItem(
         subtitle
     }
 
-    SettingToggleRaw(title, enabled, { setValue(it) }, subtitleValue, disabled, icon, onSubmenuNavigate)
+    SettingToggleRaw(title, enabled, { setValue(it) }, subtitleValue, disabled, icon, onSubmenuNavigate,
+        grouping = grouping,
+        iconographySpace = iconographySpace,)
 }
 
 @Composable
@@ -408,6 +612,8 @@ fun SettingToggleDataStore(
     disabled: Boolean = false,
     icon: (@Composable () -> Unit)? = null,
     onSubmenuNavigate: (() -> Unit)? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ) {
     key(setting) {
         SettingToggleDataStoreItem(
@@ -417,7 +623,9 @@ fun SettingToggleDataStore(
             disabledSubtitle,
             disabled,
             icon,
-            onSubmenuNavigate
+            onSubmenuNavigate,
+            grouping = grouping,
+            iconographySpace = iconographySpace,
         )
     }
 }
@@ -432,34 +640,44 @@ fun SettingToggleSharedPrefs(
     disabled: Boolean = false,
     icon: (@Composable () -> Unit)? = null,
     onSubmenuNavigate: (() -> Unit)? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ) {
     key(key) {
         SettingToggleDataStoreItem(
-            title, useSharedPrefsBool(key, default), subtitle, disabledSubtitle, disabled, icon, onSubmenuNavigate
+            title, useSharedPrefsBool(key, default), subtitle, disabledSubtitle, disabled, icon, onSubmenuNavigate,
+            grouping = grouping,
+            iconographySpace = iconographySpace,
         )
     }
 }
 
 @Composable
 fun<T> SettingRadio(
-    title: String,
+    title: String?,
     options: List<T>,
     optionNames: List<String>,
     setting: DataStoreItem<T>,
     modifier: Modifier = Modifier,
     hints: List<@Composable () -> Unit>? = null,
     subcontent: List<@Composable () -> Unit>? = null,
+    subtitles: List<String>? = null,
+    background: Color? = null,
+    backgroundBrush: Brush? = null,
+    noGrouping: Boolean = false,
 ) {
-    ScreenTitle(title, showBack = false)
+    if(title != null) SmallSettingsHeading(title)
     Column {
         options.zip(optionNames).forEachIndexed { i, it ->
-            SettingItem(title = it.second, onClick = { setting.setValue(it.first) }, icon = {
+            SettingItem(title = it.second, subtitle = subtitles?.get(i), onClick = { setting.setValue(it.first) }, icon = {
                 RadioButton(selected = setting.value == it.first, onClick = null)
             }, modifier = modifier.clearAndSetSemantics {
                 this.text = AnnotatedString(it.second)
                 this.role = Role.RadioButton
                 this.selected = setting.value == it.first
-            }, subcontent = subcontent?.getOrNull(i)) {
+            }, subcontent = subcontent?.getOrNull(i),
+            grouping = if(noGrouping) SettingItemGrouping.None else SettingItemGrouping.forItem(i, options.size),
+            iconographySpace = true, background = background, backgroundBrush = backgroundBrush) {
                 hints?.getOrNull(i)?.invoke()
             }
         }
@@ -468,7 +686,7 @@ fun<T> SettingRadio(
 
 @Composable
 fun<T: Number> SettingSliderForDataStoreItem(
-    title: String,
+    title: String?,
     item: DataStoreItem<T>,
     default: T,
     range: ClosedFloatingPointRange<Float>,
@@ -478,8 +696,9 @@ fun<T: Number> SettingSliderForDataStoreItem(
     power: Float = 1.0f,
     subtitle: String? = null,
     steps: Int = 0,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ) {
-    val context = LocalContext.current
 
     val (value, setValue) = item
     var virtualValue by remember { mutableFloatStateOf(value.toFloat().let {
@@ -505,74 +724,100 @@ fun<T: Number> SettingSliderForDataStoreItem(
         if(isTextFieldVisible) focusRequester.requestFocus()
     }
 
-    Column {
-        ScreenTitle(title, showBack = false)
-        if(subtitle != null) {
-            Text(subtitle, style = Typography.Body.MediumMl, modifier = Modifier.padding(12.dp, 0.dp))
-        }
-        Row(modifier = Modifier.padding(16.dp, 0.dp)) {
-            if (isTextFieldVisible) {
-                val apply = {
-                    if(isTextFieldVisible) {
-                        val number = textFieldValue.text.trim().toFloatOrNull()
-                        val newValue = if (number != null) {
-                            transform(number.coerceIn(hardRange))
-                        } else {
-                            default
-                        }
-
-                        setValue(newValue)
-                        virtualValue = newValue.toFloat().pow(1.0f / power)
-
-                        isTextFieldVisible = false
-                        textFieldValue = TextFieldValue()
+    SettingItemSurface(grouping) {
+        Column {
+            if(title != null) {
+                if (grouping.drawBg) {
+                    SettingItemTitles(title, subtitle, modifier = Modifier.padding(4.dp, 8.dp))
+                } else {
+                    ScreenTitle(title, showBack = false)
+                    if (subtitle != null) {
+                        Text(
+                            subtitle,
+                            style = Typography.Body.MediumMl,
+                            modifier = Modifier.padding(12.dp, 0.dp)
+                        )
                     }
                 }
+            }
+            Row(modifier = Modifier.padding(4.dp, 0.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
-                BasicTextField(
-                    value = textFieldValue,
-                    onValueChange = { textFieldValue = it },
-                    modifier = Modifier
-                        .weight(0.33f)
-                        .align(CenterVertically)
-                        .focusRequester(focusRequester)
-                        .onFocusChanged {
-                            if (it.isFocused) hasTextFieldFocusedYet = true
-                            else if (!it.isFocused && hasTextFieldFocusedYet) apply()
-                        },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            apply()
+                val col = LocalKeyboardScheme.current.outline
+
+                // clickable indicator
+                val drawUnderline: DrawScope.() -> Unit = remember {{
+                    drawLine(col, Offset(0.0f, size.height), Offset(size.width, size.height))
+                }}
+
+                if (isTextFieldVisible) {
+                    val apply = {
+                        if (isTextFieldVisible) {
+                            val number = textFieldValue.text.trim().toFloatOrNull()
+                            val newValue = if (number != null) {
+                                transform(number.coerceIn(hardRange))
+                            } else {
+                                default
+                            }
+
+                            setValue(newValue)
+                            virtualValue = newValue.toFloat().pow(1.0f / power)
+
+                            isTextFieldVisible = false
+                            textFieldValue = TextFieldValue()
                         }
-                    ),
-                    singleLine = true,
-                    textStyle = Typography.SmallMl.copy(color = MaterialTheme.colorScheme.onBackground),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
-                )
-            } else {
-                Text(
-                    text = indicator(value),
-                    modifier = Modifier
-                        .weight(0.33f)
-                        .align(Alignment.CenterVertically)
-                        .clickable {
-                            hasTextFieldFocusedYet = false
-                            isTextFieldVisible = true
-                        },
-                    style = Typography.SmallMl
+                    }
+
+                    BasicTextField(
+                        value = textFieldValue,
+                        onValueChange = { textFieldValue = it },
+                        modifier = Modifier
+                            .widthIn(64.dp)
+                            .align(CenterVertically)
+                            .focusRequester(focusRequester)
+                            .onFocusChanged {
+                                if (it.isFocused) hasTextFieldFocusedYet = true
+                                else if (!it.isFocused && hasTextFieldFocusedYet) apply()
+                            }
+                            .drawBehind(drawUnderline)
+                            .padding(8.dp, 4.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                apply()
+                            }
+                        ),
+                        singleLine = true,
+                        textStyle = Typography.SmallMl.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
+                    )
+                } else {
+                    Text(
+                        text = indicator(value),
+                        modifier = Modifier
+                            .widthIn(64.dp)
+                            .align(CenterVertically)
+                            .clickable {
+                                hasTextFieldFocusedYet = false
+                                isTextFieldVisible = true
+                            }
+                            .drawBehind(drawUnderline)
+                            .padding(8.dp, 4.dp),
+                        style = Typography.SmallMl
+                    )
+                }
+                Slider(
+                    value = virtualValue,
+                    onValueChange = {
+                        virtualValue = it
+                        setValue(transform(it.pow(power)))
+                    },
+                    valueRange = range.start.pow(1.0f / power)..range.endInclusive.pow(1.0f / power),
+                    enabled = !isTextFieldVisible,
+                    modifier = Modifier.weight(1.0f),
+                    steps = steps
                 )
             }
-            Slider(
-                value = virtualValue,
-                onValueChange = {
-                    virtualValue = it
-                    setValue(transform(it.pow(power))) },
-                valueRange = range.start.pow(1.0f / power) .. range.endInclusive.pow(1.0f / power),
-                enabled = !isTextFieldVisible,
-                modifier = Modifier.weight(1.0f),
-                steps = steps
-            )
         }
     }
 }
@@ -581,7 +826,7 @@ fun<T: Number> SettingSliderForDataStoreItem(
 
 @Composable
 fun<T: Number> SettingSlider(
-    title: String,
+    title: String?,
     setting: SettingsKey<T>,
     range: ClosedFloatingPointRange<Float>,
     transform: (Float) -> T,
@@ -589,7 +834,8 @@ fun<T: Number> SettingSlider(
     hardRange: ClosedFloatingPointRange<Float> = range,
     power: Float = 1.0f,
     subtitle: String? = null,
-    steps: Int = 0
+    steps: Int = 0,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
 ) {
     SettingSliderForDataStoreItem(
         title = title,
@@ -601,7 +847,8 @@ fun<T: Number> SettingSlider(
         hardRange = hardRange,
         power = power,
         subtitle = subtitle,
-        steps = steps
+        steps = steps,
+        grouping = grouping,
     )
 }
 
@@ -616,7 +863,8 @@ fun SettingSliderSharedPrefsInt(
     hardRange: ClosedFloatingPointRange<Float> = range,
     power: Float = 1.0f,
     subtitle: String? = null,
-    steps: Int = 0
+    steps: Int = 0,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
 ) {
     SettingSliderForDataStoreItem(
         title = title,
@@ -628,7 +876,8 @@ fun SettingSliderSharedPrefsInt(
         hardRange = hardRange,
         power = power,
         subtitle = subtitle,
-        steps = steps
+        steps = steps,
+        grouping = grouping,
     )
 }
 
@@ -668,19 +917,47 @@ enum class NavigationItemStyle {
     Mail
 }
 
+object NavigationItemColors {
+    data class NavItemColors(val Primary: Color, val Secondary: Color, val Tertiary: Color, val OnPrimary: Color, val OnSecondary: Color, val OnTertiary: Color)
+    val Dark = NavItemColors(
+        Primary = Color(0xFF60B0FF),
+        OnPrimary = Color(0xFF001d35),
+        Secondary = Color(0xFF47F68F),
+        OnSecondary = Color(0xFF00210d),
+        Tertiary = Color(0xFFFFC53E),
+        OnTertiary = Color(0xFF261900),
+    )
+    val Light = NavItemColors(
+        Primary = Color(0xFFA5BAFA),
+        OnPrimary = Color(0xFF001849),
+        Secondary = Color(0xFFc4ffc4),
+        OnSecondary = Color(0xFF002107),
+        Tertiary = Color(0xFFf6e4bc),
+        OnTertiary = Color(0xFF231b03),
+    )
+}
+
 @Composable
-fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Unit, icon: Painter? = null, subtitle: String? = null, compact: Boolean = false) {
+fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Unit, icon: Painter? = null, subtitle: String? = null, compact: Boolean = false, grouping: SettingItemGrouping = SettingItemGrouping.None,
+        iconographySpace: Boolean? = null,) {
+    val scheme = if(MaterialTheme.colorScheme.surfaceContainer.luminance() > 0.5) {
+        NavigationItemColors.Light
+    } else {
+        NavigationItemColors.Dark
+    }
     SettingItem(
         title = title,
         subtitle = subtitle,
         onClick = navigate,
         compact = compact,
+        grouping = grouping,
+        iconographySpace = iconographySpace,
         icon = {
             icon?.let {
                 val circleColor = when(style) {
-                    NavigationItemStyle.HomePrimary -> MaterialTheme.colorScheme.primaryContainer
-                    NavigationItemStyle.HomeSecondary -> MaterialTheme.colorScheme.secondaryContainer
-                    NavigationItemStyle.HomeTertiary -> MaterialTheme.colorScheme.tertiaryContainer
+                    NavigationItemStyle.HomePrimary ->   scheme.Primary
+                    NavigationItemStyle.HomeSecondary -> scheme.Secondary
+                    NavigationItemStyle.HomeTertiary ->  scheme.Tertiary
 
                     NavigationItemStyle.MiscNoArrow,
                     NavigationItemStyle.Misc,
@@ -689,9 +966,9 @@ fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Un
                 }
 
                 val iconColor = when(style) {
-                    NavigationItemStyle.HomePrimary -> MaterialTheme.colorScheme.onPrimaryContainer
-                    NavigationItemStyle.HomeSecondary -> MaterialTheme.colorScheme.onSecondaryContainer
-                    NavigationItemStyle.HomeTertiary -> MaterialTheme.colorScheme.onTertiaryContainer
+                    NavigationItemStyle.HomePrimary ->   scheme.OnPrimary
+                    NavigationItemStyle.HomeSecondary -> scheme.OnSecondary
+                    NavigationItemStyle.HomeTertiary ->  scheme.OnTertiary
 
                     NavigationItemStyle.MiscNoArrow,
                     NavigationItemStyle.Mail,
@@ -699,14 +976,15 @@ fun NavigationItem(title: String, style: NavigationItemStyle, navigate: () -> Un
                     NavigationItemStyle.Misc -> LocalContentColor.current.copy(alpha = 0.75f)
                 }
 
-                Canvas(modifier = Modifier.size(48.dp)) {
+                Canvas(modifier = Modifier.size(50.dp)) {
                     drawCircle(circleColor, this.size.maxDimension / 2.4f)
+                    val iconSize = icon.intrinsicSize * 1.05f
                     translate(
-                        left = this.size.width / 2.0f - icon.intrinsicSize.width / 2.0f,
-                        top = this.size.height / 2.0f - icon.intrinsicSize.height / 2.0f
+                        left = this.size.width / 2.0f - iconSize.width / 2.0f,
+                        top = this.size.height / 2.0f - iconSize.height / 2.0f
                     ) {
                         with(icon) {
-                            draw(icon.intrinsicSize, colorFilter = ColorFilter.tint(iconColor))
+                            draw(iconSize, colorFilter = ColorFilter.tint(iconColor))
                         }
                     }
                 }
@@ -961,6 +1239,8 @@ fun<T> DropDownPickerSettingItem(
     getDisplayName: (T) -> String,
     modifier: Modifier = Modifier,
     icon: @Composable (() -> Unit)? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ) {
     SettingItem(
         title = label,
@@ -968,7 +1248,9 @@ fun<T> DropDownPickerSettingItem(
         subcontent = {
             DropDownPicker(options, selection, onSet, getDisplayName)
         },
-        modifier = modifier
+        modifier = modifier,
+        grouping = grouping,
+        iconographySpace = iconographySpace,
     ) {
 
     }
@@ -985,48 +1267,5 @@ fun RotatingChevronIcon(isExpanded: Boolean, modifier: Modifier = Modifier, tint
         contentDescription = null,
         modifier = modifier.rotate(rotation),
         tint = tint
-    )
-}
-
-@Composable
-fun PrimarySettingToggleDataStoreItem(
-    title: String,
-    dataStoreItem: DataStoreItem<Boolean>,
-) {
-    val (enabled, setValue) = dataStoreItem
-
-    Box(Modifier.padding(24.dp)) {
-        Surface(
-            shape = RoundedCornerShape(48.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.clearAndSetSemantics {
-                this.text = AnnotatedString(title)
-                this.role = Role.Switch
-                this.toggleableState = ToggleableState(enabled)
-            },
-            onClick = {
-                setValue(!enabled)
-            }
-        ) {
-            Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    title,
-                    style = Typography.Heading.RegularMl,
-                    modifier = Modifier.heightIn(min = 24.dp)
-                )
-                Spacer(Modifier.weight(1.0f))
-
-                Switch(checked = enabled, onCheckedChange = null)
-            }
-        }
-    }
-}
-
-@Preview
-@Composable
-fun PreviewPrimarySetting() {
-    PrimarySettingToggleDataStoreItem(
-        "Enable",
-        dataStoreItem = DataStoreItem(false, { error("") })
     )
 }

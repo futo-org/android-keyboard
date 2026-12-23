@@ -204,7 +204,7 @@ fun ThemeScreen(navController: NavHostController = rememberNavController()) {
         floatingActionButtonPosition = FabPosition.Start
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            ScreenTitle(stringResource(R.string.theme_settings_title), showBack = true, navController)
+            ScreenTitle(stringResource(R.string.theme_settings_title), showBack = true)
             ThemePicker({
                 navController.navigate(Route.DeleteTheme(it))
             }, {

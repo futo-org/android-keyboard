@@ -38,6 +38,46 @@ data object Typography {
         )
     }
 
+    data object Subheading {
+        val HeavyMl = TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            lineHeight = 26.sp
+        )
+
+
+        val MediumMl = TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Medium,
+            fontSize = 18.sp,
+            lineHeight = 26.sp
+        )
+
+        val Medium = TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Medium,
+            fontSize = 18.sp,
+            //lineHeight = 13.6.sp
+            lineHeight = 18.sp,
+        )
+
+        val RegularMl = TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Normal,
+            fontSize = 18.sp,
+            lineHeight = 26.sp
+        )
+
+        val Regular = TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = FontWeight.Normal,
+            fontSize = 18.sp,
+            //lineHeight = 13.6.sp
+            lineHeight = 18.sp,
+        )
+    }
+
     data object Body {
         val MediumMl = TextStyle(
             fontFamily = FontFamily.SansSerif,

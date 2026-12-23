@@ -89,7 +89,7 @@
     <string name="action_clipboard_manager_enable_clipboard_history_button">Enable Clipboard History</string>
     <!-- This message is shown when we're typing in a text field does not support image insertion ("app" refers to the external app that is providing the text field) -->
     <string name="action_clipboard_manager_error_app_image_insertion_unsupported">App does not support image insertion</string>
-    <string name="action_clipboard_manager_settings_title">Clipboard Manager Settings</string>
+    <string name="action_clipboard_manager_settings_title">Clipboard</string>
     <string name="action_clipboard_manager_settings_save_images">Save copied images</string>
     <string name="action_clipboard_manager_settings_save_screenshots">Save recent screenshots</string>
     <string name="action_clipboard_manager_settings_save_screenshots_subtitle">You\'ll need to grant permission to access your screenshots</string>
@@ -98,10 +98,11 @@
     <string name="action_clipboard_manager_settings_save_sensitive_clips">Save sensitive clips</string>
     <string name="action_clipboard_manager_settings_save_sensitive_clips_subtitle">If enabled, it will save items from password managers, incognito windows, etc</string>
     <string name="action_clipboard_manager_settings_list_layout">Use vertical list layout instead of grid</string>
+    <string name="action_clipboard_manager_settings_grid_layout">Grid layout</string>
     <string name="action_clipboard_manager_settings_show_pinned_above_others">Keep pinned clips on top</string>
     <string name="action_clipboard_manager_settings_skip_delete_confirmation">Skip confirmation when deleting unpinned clips</string>
 
-    <string name="action_clipboard_manager_settings_show_quick_clips">Show recently copied text in suggestion bar</string>
+    <string name="action_clipboard_manager_settings_show_quick_clips">Suggest recently copied items</string>
 
     <!-- For keyboard modes action -->
     <string name="action_keyboard_modes_title">Keyboard Modes</string>
@@ -279,12 +280,16 @@
 
 
     <!-- General settings strings -->
-    <string name="settings_tip">Tip</string>
+    <string name="settings_tip_kind_tip">Tip</string>
+    <string name="settings_tip_kind_warning">Warning</string>
+    <string name="settings_tip_kind_error">Error</string>
+    <string name="settings_tip_kind_news">What\'s new</string>
+    <string name="settings_whats_new_read_more">Read more</string>
     <string name="settings_unknown_error_title">Unknown Error</string>
     <string name="settings_unknown_error_subtitle">An unknown error has occurred.</string>
     <string name="settings_try_typing_here">Try typing here…</string>
     <string name="settings_external_model_name">Externally imported model</string>
-    <string name="settings_check_for_updates_manually">Check for updates manually</string>
+    <string name="settings_check_for_updates_manually">Check for updates</string>
     <string name="settings_update_available">Update Available</string>
     <!-- May be translated as "Start", "All", etc. This is the starting menu where all settings live.
          Usually the string `english_ime_settings` is used instead, but this title is used in search
@@ -302,18 +307,28 @@
     <string name="setting_section_collapsed">Collapsed</string>
     <string name="setting_section_expanded">Expanded</string>
 
+    <string name="settings_home_heading_input">Input</string>
+    <string name="settings_home_heading_features">Features</string>
+    <string name="settings_home_heading_other">Other</string>
+
     <!-- When adding a new language -->
-    <string name="language_settings_title">Languages &amp; Models</string>
+    <string name="language_settings_title">Languages</string>
     <string name="language_settings_add_language_button">Add language</string>
     <string name="language_settings_select_language">Select language to add</string>
     <string name="language_settings_search">Search</string>
     <string name="language_settings_select_layout">Select a layout to add</string>
     <string name="language_settings_warning_language_has_no_dict">This language has no built-in dictionary. We recommend downloading and importing one to get autocorrect and word suggestions.</string>
+    <string name="language_settings_warning_language_has_no_dict_short">No dictionary, tap to download</string>
     <string name="language_settings_resource_none">(None)</string>
     <string name="language_settings_layouts_of_this_language">Keyboard Layouts</string>
     <string name="language_settings_add_layout_for_this_language">Add Keyboard Layout</string>
+    <string name="language_settings_add_layout_for_this_language2">Add another</string>
     <string name="language_settings_enable_multilingual_typing_for_this_language">Multilingual Typing</string>
     <string name="language_settings_remove_this_language">Remove Language</string>
+
+    <string name="language_settings_change_order">Language switch order</string>
+    <string name="language_settings_change_order_excluded_layouts_title">Excluded</string>
+    <string name="language_settings_change_order_excluded_layouts_subtitle">These will only be accessible via the menu</string>
 
     <string name="language_settings_manage_languages_title">Manage languages and layouts</string>
     <string name="language_settings_manage_languages_subtitle">View languages you’ve enabled, remove languages, change or add additional layouts, or toggle multilingual typing</string>
@@ -355,9 +370,9 @@
     <string name="file_kind_invalid_file">Invalid file</string>
     <string name="file_kind_cfg_backup">Configuration Backup</string>
     <string name="resource_importer_import_title">Import - %1$s</string>
-    <string name="resource_importer_error_wordlist_1">Error: This file appears to be a source wordlist (_wordlist.combined) instead of a compiled dictionary (.dict) file.</string>
+    <string name="resource_importer_error_wordlist_1">This file appears to be a source wordlist (_wordlist.combined) instead of a compiled dictionary (.dict) file.</string>
     <string name="resource_importer_error_wordlist_2">Please download the compiled dictionary file, not the wordlist. If you made this wordlist yourself, compile it externally using dicttool.</string>
-    <string name="resource_importer_error_invalid_fiile">Error: This file could not be recognized. It may be invalid or it may have been corrupted. Try re-downloading it, or try a different file.</string>
+    <string name="resource_importer_error_invalid_fiile">This file could not be recognized. It may be invalid or it may have been corrupted. Try re-downloading it, or try a different file.</string>
     <string name="resource_importer_cancel_button">Cancel</string>
     <string name="resource_importer_import_button">Import</string>
     <string name="resource_importer_file_info">File information: %1$s</string>
@@ -383,7 +398,7 @@
     <string name="action_editor_edit_actions">Edit actions</string>
     <string name="action_editor_warning_no_actions">No actions are enabled</string>
     <string name="action_editor_error_more_than_one_action_key">Please assign only one action key. You cannot assign more than one action to the action key.</string>
-    <string name="action_editor_warning_too_many_pinned">Please consider pinning fewer actions. The suggestion bar will need to be shrunk to accommodate this many actions.</string>
+    <string name="action_editor_warning_too_many_pinned">Please reduce the pinned actions by moving some to favorites. Pinned actions will shrink the suggestion bar.</string>
     <string name="action_editor_add_next_action">Add next</string>
 
     <!-- Action settings -->
@@ -420,26 +435,33 @@
     <string name="morekey_settings_reactivate">Reactivate</string>
     <string name="morekey_settings_disable">Deactivate</string>
     <string name="morekey_settings_keys">Long-Press Keys</string>
-    <string name="morekey_settings_show_hints">Show hints</string>
-    <string name="morekey_settings_show_hints_subtitle">Display a small hint on each key, showing the primary long-press key</string>
+    <string name="morekey_settings_show_hints2">Symbol hints</string>
+    <string name="morekey_settings_show_hints_subtitle">Display a small symbol on keys</string>
     <string name="morekey_settings_show_hints_tags">additional characters, alt keys, symbols, popup keys</string>
     <string name="morekey_settings_duration">Long Press Duration</string>
     <string name="morekey_settings_duration_subtitle">How long a key needs to be pressed to be considered a long-press</string>
 
     <string name="morekey_settings_backspace_title">Backspace</string>
     <string name="morekey_settings_backspace_hold_delete_words">Hold to delete words</string>
+    <string name="morekey_settings_backspace_hold_delete_characters">Hold to delete characters</string>
     <string name="morekey_settings_backspace_swipe_to_delete">Swipe to delete</string>
     <string name="morekey_settings_backspace_swipe_to_delete_off">Off</string>
     <string name="morekey_settings_backspace_swipe_to_delete_characters">Characters</string>
     <string name="morekey_settings_backspace_swipe_to_delete_words">Words</string>
+    <string name="morekey_settings_backspace_swipe_to_delete_characters_full">Swipe to delete characters</string>
+    <string name="morekey_settings_backspace_swipe_to_delete_words_full">Swipe to delete words</string>
     <string name="morekey_settings_spacebar_title">Spacebar</string>
     <string name="morekey_settings_spacebar_swipe_shortcut">Swipe</string>
     <string name="morekey_settings_spacebar_swipe_shortcut_off">Off</string>
     <string name="morekey_settings_spacebar_swipe_shortcut_cursor">Move cursor</string>
     <string name="morekey_settings_spacebar_swipe_shortcut_language">Switch language</string>
+    <string name="morekey_settings_spacebar_swipe_shortcut_cursor_full">Swipe to move cursor</string>
+    <string name="morekey_settings_spacebar_swipe_shortcut_language_full">Swipe to switch language</string>
     <string name="morekey_settings_spacebar_hold_shortcut">Hold</string>
     <string name="morekey_settings_spacebar_hold_shortcut_cursor">Move cursor</string>
     <string name="morekey_settings_spacebar_hold_shortcut_language">Switch language</string>
+    <string name="morekey_settings_spacebar_hold_shortcut_cursor_full">Hold then swipe to move cursor</string>
+    <string name="morekey_settings_spacebar_hold_shortcut_language_full">Hold still to switch language</string>
 
     <!-- Types of morekeys that can be configured, and examples of them -->
     <string name="morekey_settings_kind_numbers">Numbers</string>
@@ -463,7 +485,7 @@
     <string name="typing_settings_keypress_sound_volume">Sound Volume</string>
     <string name="typing_settings_keypress_sound_volume_default">Default</string>
     <string name="typing_settings_keypress_sound_volume_vendor_warning">The volume setting may have no effect on some versions of Android.</string>
-    <string name="typing_settings_keypress_sound_volume_ringer_mode_warning">The sound will not play if your ringer mode is set to silent or vibrate.</string>
+    <string name="typing_settings_keypress_sound_volume_ringer_mode_warning2">The sound is muted by the system (silent ringer mode, do not disturb, or other setting)</string>
     <string name="typing_settings_enable_clipboard_history">Clipboard History</string>
     <string name="typing_settings_enable_clipboard_history_tags">copy, paste</string>
     <string name="typing_settings_delete_pasted_text_on_backspace">Delete pasted/inserted text on backspace</string>
@@ -471,25 +493,29 @@
 
     <!-- Automatic space insertion -->
     <string name="typing_settings_auto_space_mode">Automatic spaces mode</string>
-    <string name="typing_settings_auto_space_mode_auto2">Immediate space after suggestions &amp; punctuation</string>
-    <string name="typing_settings_auto_space_mode_suggestions2">Immediate space after suggestions</string>
-    <string name="typing_settings_auto_space_mode_legacy2">Delayed space after suggestions (legacy mode)</string>
-    <string name="typing_settings_auto_space_mode_none2">Disabled (not recommended)</string>
+    <string name="typing_settings_auto_space_mode_auto3">Full (default)</string>
+    <string name="typing_settings_auto_space_mode_auto3_sub">Add a space after suggestions &amp; punctuation</string>
+    <string name="typing_settings_auto_space_mode_suggestions3">No space after punctuation</string>
+    <string name="typing_settings_auto_space_mode_suggestions3_sub">Add a space after suggestions</string>
+    <string name="typing_settings_auto_space_mode_legacy3">Legacy mode (AOSP)</string>
+    <string name="typing_settings_auto_space_mode_legacy3_sub">Add a space after suggestions but delay it to when a letter is typed</string>
+    <string name="typing_settings_auto_space_mode_none3">No spaces ever (not recommended)</string>
+    <string name="typing_settings_auto_space_mode_none3_sub">You should probably use the other options</string>
 
     <!-- Misc keyboard settings -->
-    <string name="keyboard_settings_title">Keyboard</string>
-    <string name="keyboard_settings_show_number_row">Show Number Row</string>
-    <string name="keyboard_settings_show_number_row_subtitle">When active, the number row is shown on top of the keyboard on supported layouts</string>
-    <string name="keyboard_settings_show_arrow_row">Show Arrow Keys</string>
-    <string name="keyboard_settings_show_arrow_row_subtitle">When active, the arrow keys row is shown on the bottom of the keyboard</string>
+    <string name="keyboard_settings_title2">Preferences</string>
+    <string name="keyboard_settings_show_number_row">Show number row</string>
+    <string name="keyboard_settings_show_number_row_subtitle">Shows a number row on top of supported layouts</string>
+    <string name="keyboard_settings_show_arrow_row">Show arrow keys</string>
+    <string name="keyboard_settings_show_arrow_row_subtitle">Shows an arrow keys row on the bottom of supported layouts</string>
     <string name="keyboard_settings_extra_layouts">Additional Layouts</string>
     <string name="keyboard_settings_extra_layouts_subtitle">Configure additional layouts in the languages screen</string>
     <string name="keyboard_settings_show_suggestion_row">Show action/suggestions bar</string>
     <string name="keyboard_settings_show_suggestion_row_subtitle">Show the bar containing suggestions. Recommended to keep enabled</string>
     <string name="keyboard_settings_inline_autofill">Inline autofill</string>
     <string name="keyboard_settings_inline_autofill_subtitle">Display password manager autofill and auto-reply suggestions (provided by app) in suggestion bar</string>
-    <string name="keyboard_settings_period_key">Quick period key</string>
-    <string name="keyboard_settings_period_key_subtitle2">Replaces the layout of long-pressed period key with a flickable layout: ! , . ?</string>
+    <string name="keyboard_settings_period_key2">Simpler symbol layout on period key</string>
+    <string name="keyboard_settings_period_key_subtitle2">Replaces the layout of period key with a flickable layout: ! , . ?</string>
 
     <string name="keyboard_settings_number_row_title">Number row</string>
     <string name="keyboard_settings_number_row_style">Number row style</string>
@@ -498,15 +524,12 @@
     <!-- "Key" as in full-size keyboard key -->
     <string name="keyboard_settings_number_row_style_classic">Key</string>
     <!-- Languages like Arabic can have their own digit symbols, this forces use of Western numerals -->
-    <string name="keyboard_settings_number_row_dont_use_script_digits">Always use Western numerals</string>
+    <string name="keyboard_settings_number_row_prefer_western_numerals">Prefer Western numerals</string>
 
     <string name="keyboard_settings_hide_when_hardware_keyboard_is_connected">Hide when USB keyboard is detected</string>
 
-    <!-- misc titles -->
-    <string name="settings_keyboard_typing_title">Keyboard &amp; Typing</string>
-
     <!-- Theme, as in visual style -->
-    <string name="theme_settings_title">Theme</string>
+    <string name="theme_settings_title">Themes</string>
     <string name="theme_settings_key_borders">Key borders</string>
     <string name="theme_settings_default_themes">Built-in</string>
     <string name="theme_settings_seasonal_themes">Seasonal</string>
@@ -538,7 +561,7 @@
 
     <!-- Swipe typing settings menu -->
     <!-- When translating, rename it to something like "gesture typing" if it makes more sense for that language -->
-    <string name="swipe_settings_title">Swipe Typing</string>
+    <string name="swipe_settings_title">Swipe typing</string>
     <string name="swipe_settings_enable_swipe_typing">Enable swipe typing</string>
     <string name="swipe_settings_enable_swipe_typing_subtitle">Allow swiping from key to key to write words.</string>
 
@@ -568,13 +591,13 @@
     <string name="swipe_settings_use_old_swipe_subtitle">The legacy algorithm is very inaccurate and not recommended. If you have to use this, please tell us why at keyboard@futo.org. This option will be removed in the future.</string>
 
     <!-- Voice input settings menu -->
-    <string name="voice_input_settings_title">Voice Input</string>
+    <string name="voice_input_settings_title">Voice typing</string>
     <string name="voice_input_settings_builtin_disabled_notice">Built-in voice input is disabled!</string>
 
     <string name="voice_input_settings_builtin_disabled_notice2">Using external engine: %s</string>
     <string name="voice_input_settings_backend_system">External engine</string>
     <string name="voice_input_settings_backend_system_internal">None (built-in)</string>
-    <string name="voice_input_settings_backend_system_external_warning">Note: the %s app will record your speech and may send it to online servers, it is not covered by our privacy policy.</string>
+    <string name="voice_input_settings_backend_system_external_warning">The %s app will record your speech and may send it to online servers, it is not covered by our privacy policy.</string>
     <string name="voice_input_settings_backend_system_confirm">Switch voice input engine to %s?</string>
     <string name="voice_input_settings_backend_system_confirm_yes">Switch</string>
     <string name="voice_input_settings_backend_system_confirm_no">Cancel</string>
@@ -602,8 +625,14 @@
     <string name="voice_input_settings_change_models">Models</string>
     <string name="voice_input_settings_change_models_subtitle">To change the models, visit Languages &amp; Models menu</string>
 
+
+    <!-- Word management menu -->
+    <string name="word_settings_title">My words</string>
+    <string name="word_settings_custom_words_title">Added words</string>
+    <string name="word_settings_text_replacement_title">Text replacement</string>
+
     <!-- Prediction menu -->
-    <string name="prediction_settings_title">Text Prediction</string>
+    <string name="prediction_settings_title">Predictive typing</string>
     <string name="prediction_settings_transformer">Transformer LM</string>
     <string name="prediction_settings_transformer_finetuning">Transformer fine-tuning</string>
     <string name="prediction_settings_transformer_finetuning_subtitle">May kill your battery if enabled! This feature is pending more work</string>
@@ -613,16 +642,19 @@
     <string name="prediction_settings_transformer_english_notice">These settings are experimental and only relevant for English. These settings have no effect for other languages.</string>
     <string name="prediction_settings_smart_keyhit_detection">Smart key-hit detection</string>
     <string name="prediction_settings_smart_keyhit_detection_subtitle">Uses dictionary to determine relevant next keys, and boosts their hit area. Boosting is avoided after a backspace</string>
-    <string name="prediction_settings_word_blacklist">Word Blacklist</string>
+
+    <string name="prediction_settings_word_blacklist">Blacklisted words</string>
     <string name="prediction_settings_word_blacklist_add">Add to blacklist</string>
     <string name="prediction_settings_word_blacklist_none">There are no blacklisted words.</string>
     <string name="prediction_settings_word_blacklist_edit_blacklisted_words_title">View and edit blacklisted words</string>
     <string name="prediction_settings_word_blacklist_edit_blacklisted_words_subtitle">Click here to view the list of blacklisted suggestions, add or remove entries</string>
     <string name="prediction_settings_word_blacklist_remove_word_from_blacklist">Remove word</string>
 
+    <string name="prediction_settings_text_replacement">Text replacement</string>
+
 
     <!-- Help & feedback menu -->
-    <string name="help_menu_title">Help &amp; Feedback</string>
+    <string name="help_menu_title">Help</string>
     <string name="help_menu_version_name">Version Name: %1$s</string>
     <string name="help_menu_version_code">Version Code: %1$s</string>
     <string name="help_menu_version_tip">We want to hear from you! If you\'re reporting an issue, your version may be relevant: v%1$s</string>
@@ -647,7 +679,7 @@
     <string name="setup_step_3">Setup - Step 3</string>
     <string name="setup_welcome_text">Welcome to FUTO Keyboard! It\'s still being developed so it may lack certain features or languages. We appreciate your patience and understanding.\n\nTo get started, enable FUTO Keyboard as an input method.</string>
     <string name="setup_open_input_settings">Open Input Method Settings</string>
-    <string name="setup_warning_multiple_versions">Warning: You seem to have both Play Store and Standalone versions installed, we only recommend installing one</string>
+    <string name="setup_warning_multiple_versions">You seem to have both Play Store and Standalone versions installed, we only recommend installing one</string>
     <string name="setup_active_input_method">Please select FUTO Keyboard as your active input method.</string>
     <string name="setup_switch_input_methods">Switch Input Methods</string>
 

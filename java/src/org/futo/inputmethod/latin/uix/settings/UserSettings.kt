@@ -20,12 +20,19 @@ data class UserSetting(
     val component: @Composable () -> Unit,
 )
 
+// for autoregistration
+data class UserSettingDialog(
+    val key: String,
+    val component: @Composable () -> Unit,
+)
+
 data class UserSettingsMenu(
     @StringRes val title: Int,
     @StringRes val searchTags: Int? = null,
     val visibilityCheck: (@Composable () -> Boolean)? = null,
     val navPath: String,
     val registerNavPath: Boolean,
+    val dialogs: List<UserSettingDialog> = emptyList(),
     val settings: List<UserSetting>
 )
 
@@ -36,7 +43,9 @@ fun userSettingNavigationItem(
     navigateTo: String? = null,
     navigate: ((NavHostController) -> Unit)? = null,
     @DrawableRes icon: Int? = null,
-    @StringRes subtitle: Int? = null
+    @StringRes subtitle: Int? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ): UserSetting = UserSetting(
     name = title,
     subtitle = subtitle,
@@ -50,7 +59,9 @@ fun userSettingNavigationItem(
             navigate = {
                 if(navigateTo != null) navController!!.navigate(navigateTo)
                 navigate?.invoke(navController!!)
-            }
+            },
+            grouping = grouping,
+            iconographySpace = iconographySpace,
         )
     }
 )
@@ -64,6 +75,8 @@ fun userSettingToggleSharedPrefs(
     disabled: @Composable () -> Boolean = {false},
     icon: (@Composable () -> Unit)? = null,
     submenu: String? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ): UserSetting = UserSetting(
     name = title,
     subtitle = subtitle,
@@ -81,6 +94,8 @@ fun userSettingToggleSharedPrefs(
             onSubmenuNavigate = submenu?.let {{
                 navController!!.navigate(it)
             }},
+            grouping = grouping,
+            iconographySpace = iconographySpace,
         )
     }
 )
@@ -91,7 +106,9 @@ fun userSettingToggleDataStore(
     @StringRes subtitle: Int? = null,
     @StringRes disabledSubtitle: Int? = null,
     disabled: @Composable () -> Boolean = {false},
-    icon: (@Composable () -> Unit)? = null
+    icon: (@Composable () -> Unit)? = null,
+    grouping: SettingItemGrouping = SettingItemGrouping.None,
+    iconographySpace: Boolean? = null,
 ): UserSetting = UserSetting(
     name = title,
     subtitle = subtitle,
@@ -102,7 +119,9 @@ fun userSettingToggleDataStore(
             subtitle = subtitle?.let { stringResource(it) },
             disabledSubtitle = disabledSubtitle?.let { stringResource(it) },
             disabled = disabled(),
-            icon = icon
+            icon = icon,
+            grouping = grouping,
+            iconographySpace = iconographySpace,
         )
     }
 )
@@ -120,7 +139,7 @@ fun UserSettingsMenu.render(showBack: Boolean = true, showTitle: Boolean = true)
     val navController = LocalNavController.current
 
     if(showTitle) {
-        ScreenTitle(stringResource(title), showBack = showBack, navController)
+        ScreenTitle(stringResource(title), showBack = showBack)
     }
     settings.forEach {
         if(it.visibilityCheck?.invoke() != false) {

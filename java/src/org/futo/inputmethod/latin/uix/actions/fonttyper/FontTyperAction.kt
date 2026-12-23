@@ -65,6 +65,7 @@ import org.futo.inputmethod.latin.uix.LocalKeyboardScheme
 import org.futo.inputmethod.latin.uix.LocalManager
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.uix.settings.pages.VerticalGrid
 import java.io.File
 import java.io.FileOutputStream
@@ -373,7 +374,7 @@ internal fun PresetPicker(
     }
     ScrollableList(Modifier.padding(8.dp, 0.dp)) {
         if(manager?.appSupportsImageInsertion("image/png", true) == false) {
-            Tip("⚠ " + stringResource(R.string.action_fonttyper_app_unsupported_warning))
+            Tip(stringResource(R.string.action_fonttyper_app_unsupported_warning), TipKind.Warning)
 
         }
         Text(stringResource(R.string.action_fonttyper_select_a_preset))

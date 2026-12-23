@@ -33,6 +33,7 @@ import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.SettingItem
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
@@ -97,7 +98,7 @@ fun BlacklistScreen(navController: NavHostController = rememberNavController()) 
 
     var newWord by remember { mutableStateOf("") }
     ScrollableList {
-        ScreenTitle(stringResource(R.string.prediction_settings_word_blacklist), showBack = true, navController)
+        ScreenTitle(stringResource(R.string.prediction_settings_word_blacklist), showBack = true)
 
         blockOffensiveWordsSetting.component()
         if(blockSlursSetting.visibilityCheck?.invoke() != false) {
@@ -119,7 +120,7 @@ fun BlacklistScreen(navController: NavHostController = rememberNavController()) 
         }
 
         if(blacklistedWords.isEmpty()) {
-            Tip(stringResource(R.string.prediction_settings_word_blacklist_none))
+            Tip(stringResource(R.string.prediction_settings_word_blacklist_none), TipKind.Info)
         }
         blacklistedWords.forEach {
             BlacklistedWord(word = it) {

@@ -52,7 +52,8 @@ import org.futo.inputmethod.latin.uix.LocalKeyboardScheme
 import org.futo.inputmethod.latin.uix.LocalManager
 import org.futo.inputmethod.latin.uix.getSettingBlocking
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
-import org.futo.inputmethod.latin.uix.settings.WarningTip
+import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.theme.Typography
 import sh.calvin.reorderable.ReorderableItem
@@ -232,9 +233,9 @@ fun ActionsEditor(header: @Composable () -> Unit) {
                                 header()
                                 
                                 if (actionMap[ActionCategory.ActionKey]?.let { it.size > 1 } == true) {
-                                    WarningTip(stringResource(R.string.action_editor_error_more_than_one_action_key))
+                                    Tip(stringResource(R.string.action_editor_error_more_than_one_action_key), TipKind.Error)
                                 } else if (actionMap[ActionCategory.PinnedKey]?.let { it.size >= 3 } == true) {
-                                    WarningTip(stringResource(R.string.action_editor_warning_too_many_pinned))
+                                    Tip(stringResource(R.string.action_editor_warning_too_many_pinned), TipKind.Warning)
                                 }
                             }
                             Text(it.category.name(resources), modifier = Modifier.padding(top = 24.dp), style = Typography.Heading.MediumMl, color = LocalContentColor.current.copy(alpha = 0.6f))

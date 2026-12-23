@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.luminance
 import androidx.core.math.MathUtils
 import org.futo.inputmethod.latin.uix.theme.AdvancedThemeOptions
 import kotlin.math.pow
@@ -34,7 +35,7 @@ data class ExtraColors(
 
     val navigationBarColor: Color? = null,
     val navigationBarColorForTransparency: Color? = null,
-    val advancedThemeOptions: AdvancedThemeOptions
+    val advancedThemeOptions: AdvancedThemeOptions,
 )
 
 data class KeyboardColorScheme(
@@ -147,6 +148,19 @@ data class KeyboardColorScheme(
         get() = extended.onKeyboardContainerPressed
     val hintColor: Color?
         get() = extended.hintColor
+
+
+    val sortedSurfaceHighlightColors = listOf(
+        surfaceContainerHighest,
+        surfaceContainerLowest,
+        surfaceBright,
+        surfaceDim,
+        outlineVariant,
+        outline,
+    ).sortedBy { it.luminance() }
+
+    val brightHighlight: Color = sortedSurfaceHighlightColors.last().copy(alpha = 0.5f)
+    val darkHighlight: Color = sortedSurfaceHighlightColors.first().copy(alpha = 0.5f)
 }
 
 fun extendedDarkColorScheme(

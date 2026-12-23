@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.futo.inputmethod.latin.ATLCompat
 import org.futo.inputmethod.latin.uix.BasicThemeProvider
+import org.futo.inputmethod.latin.uix.DataStoreHelper
 import org.futo.inputmethod.latin.uix.DynamicThemeProvider
 import org.futo.inputmethod.latin.uix.DynamicThemeProviderOwner
 import org.futo.inputmethod.latin.uix.EXPORT_SETTINGS_REQUEST
@@ -178,7 +179,7 @@ class SettingsActivity : ComponentActivity(), DynamicThemeProviderOwner {
                         Surface(
                             modifier = Modifier
                                 .fillMaxSize(),
-                            color = MaterialTheme.colorScheme.background
+                            color = MaterialTheme.colorScheme.surfaceContainer
                         ) {
                             Box(Modifier.safeDrawingPadding()) {
                                 SetupOrMain(
@@ -221,7 +222,7 @@ class SettingsActivity : ComponentActivity(), DynamicThemeProviderOwner {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        DataStoreHelper.init(this)
         LayoutManager.init(this)
 
         enableEdgeToEdge()

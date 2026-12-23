@@ -48,7 +48,7 @@ fun TrainDevScreen(navController: NavHostController = rememberNavController()) {
     val numTrains = context.getSettingFlow(NUM_TRAINING_RUNS_KEY, 0).collectAsState(initial = 0)
 
     ScrollableList {
-        ScreenTitle("Training", showBack = true, navController)
+        ScreenTitle("Training", showBack = true)
 
         Text("The model has been trained ${numTrains.value} times in total.")
 

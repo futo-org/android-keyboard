@@ -17,7 +17,6 @@ import androidx.core.content.edit
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -32,7 +31,8 @@ class DataStoreCache(
 
 class SharedPrefsCache(
     val currSharedPrefs: SharedPreferences,
-    val generation: Int
+    val generation: Int,
+    val invalidate: () -> Unit
 )
 
 val LocalDataStoreCache = compositionLocalOf<DataStoreCache?> {
@@ -83,7 +83,9 @@ fun SharedPrefsCacheProvider(content: @Composable () -> Unit) {
     }
 
     val cache = remember(sharedPrefs, generation.intValue) {
-        SharedPrefsCache(sharedPrefs, generation.intValue)
+        SharedPrefsCache(sharedPrefs, generation.intValue) {
+            generation.intValue += 1
+        }
     }
 
     CompositionLocalProvider(LocalSharedPrefsCache provides cache) {
@@ -111,6 +113,13 @@ fun <T> useDataStore(key: Preferences.Key<T>, default: T, blocking: Boolean = fa
     }
 
     return DataStoreItem(value, setValue)
+}
+
+@Composable
+fun useInvertedDataStore(setting: SettingsKey<Boolean>): DataStoreItem<Boolean> {
+    val (value, setValue) = useDataStore(key = setting.key, default = setting.default)
+
+    return DataStoreItem(!value, { setValue(!it) })
 }
 
 @Composable
@@ -151,6 +160,7 @@ fun<T> useSharedPrefsGeneric(key: String, default: T, get: (SharedPreferences, S
             coroutineScope.launch {
                 withContext(Dispatchers.Main) {
                     put(sharedPrefs!!.currSharedPrefs, key, newValue)
+                    sharedPrefs.invalidate()
                 }
             }
             Unit

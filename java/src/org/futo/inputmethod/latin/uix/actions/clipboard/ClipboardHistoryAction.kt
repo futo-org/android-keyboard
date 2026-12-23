@@ -85,7 +85,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
@@ -111,8 +110,10 @@ import org.futo.inputmethod.latin.uix.getUnlockedSetting
 import org.futo.inputmethod.latin.uix.isDirectBootUnlocked
 import org.futo.inputmethod.latin.uix.setSetting
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
+import org.futo.inputmethod.latin.uix.settings.SettingItemGrouping
 import org.futo.inputmethod.latin.uix.settings.SettingSlider
 import org.futo.inputmethod.latin.uix.settings.SettingToggleDataStore
+import org.futo.inputmethod.latin.uix.settings.SettingToggleDataStoreItem
 import org.futo.inputmethod.latin.uix.settings.SettingToggleRaw
 import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
@@ -121,6 +122,7 @@ import org.futo.inputmethod.latin.uix.settings.pages.PaymentSurface
 import org.futo.inputmethod.latin.uix.settings.pages.PaymentSurfaceHeading
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
+import org.futo.inputmethod.latin.uix.settings.useInvertedDataStore
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.theme.Typography
 import java.io.File
@@ -1322,17 +1324,23 @@ val ClipboardHistoryAction = Action(
         settings = listOf(
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_show_quick_clips,
-                setting = ClipboardQuickClipsEnabled
+                setting = ClipboardQuickClipsEnabled,
+                grouping = SettingItemGrouping.GroupAlone,
+                iconographySpace = false,
             ),
 
             userSettingToggleDataStore(
                 title = R.string.typing_settings_enable_clipboard_history,
-                setting = ClipboardHistoryEnabled
+                setting = ClipboardHistoryEnabled,
+                grouping = SettingItemGrouping.GroupAlone,
+                iconographySpace = false,
             ).copy(searchTags = R.string.typing_settings_enable_clipboard_history_tags),
 
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_save_images,
-                setting = ClipboardSaveImages
+                setting = ClipboardSaveImages,
+                grouping = SettingItemGrouping.GroupFirst,
+                iconographySpace = false,
             ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
 
             UserSetting(
@@ -1369,11 +1377,13 @@ val ClipboardHistoryAction = Action(
                                     launcher.launch(permission)
                                 }
                             }
-                        }
+                        },
+                        grouping = SettingItemGrouping.GroupMid,
+                        iconographySpace = false,
                     )
                 },
                 visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) && SupportsAddingScreenshots },
-                appearInSearchIfVisibilityCheckFailed = SupportsAddingScreenshots
+                appearInSearchIfVisibilityCheckFailed = SupportsAddingScreenshots,
             ),
             UserSetting(
                 name = R.string.action_clipboard_manager_settings_maximum_clips,
@@ -1383,7 +1393,9 @@ val ClipboardHistoryAction = Action(
                         ClipboardHistoryItemsToKeep,
                         range = 0.0f..100.0f,
                         hardRange = 0.0f..Float.POSITIVE_INFINITY,
-                        transform = { it.toInt() },
+                        steps = 100 / 10 - 1,
+                        transform = { it.roundToInt() },
+                        grouping = SettingItemGrouping.GroupMid,
                     )
                 },
                 visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }
@@ -1395,9 +1407,11 @@ val ClipboardHistoryAction = Action(
                     SettingSlider(
                         stringResource(R.string.action_clipboard_manager_settings_hours_to_keep_clips),
                         ClipboardHistoryTimeToKeep,
-                        range = 1.0f..336.0f,
+                        range = 0.0f..240.0f,
                         hardRange = 0.0f..Float.POSITIVE_INFINITY,
-                        transform = { it.toInt() },
+                        steps = 240 / 6 - 1,
+                        transform = { if(it == 0.0f) 1 else it.roundToInt() },
+                        grouping = SettingItemGrouping.GroupMid,
                     )
                 },
                 visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }
@@ -1410,7 +1424,9 @@ val ClipboardHistoryAction = Action(
                     SettingToggleDataStore(
                         title = stringResource(R.string.action_clipboard_manager_settings_save_sensitive_clips),
                         subtitle = stringResource(R.string.action_clipboard_manager_settings_save_sensitive_clips_subtitle),
-                        setting = ClipboardHistorySaveSensitive
+                        setting = ClipboardHistorySaveSensitive,
+                        grouping = SettingItemGrouping.GroupMid,
+                        iconographySpace = false,
                     )
                 },
                 visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }
@@ -1418,17 +1434,29 @@ val ClipboardHistoryAction = Action(
 
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_show_pinned_above_others,
-                setting = ClipboardShowPinnedOnTop
+                setting = ClipboardShowPinnedOnTop,
+                grouping = SettingItemGrouping.GroupMid,
+                iconographySpace = false,
             ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
 
-            userSettingToggleDataStore(
-                title = R.string.action_clipboard_manager_settings_list_layout,
-                setting = ClipboardSingleColumn
-            ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
+            UserSetting(
+                name = R.string.action_clipboard_manager_settings_grid_layout,
+                searchTags = R.string.action_clipboard_manager_settings_list_layout,
+                visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }
+            ) {
+                SettingToggleDataStoreItem(
+                    title = stringResource(R.string.action_clipboard_manager_settings_grid_layout),
+                    dataStoreItem = useInvertedDataStore(ClipboardSingleColumn),
+                    grouping = SettingItemGrouping.GroupMid,
+                    iconographySpace = false,
+                )
+            },
 
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_skip_delete_confirmation,
-                setting = ClipboardSkipDeleteConfirmation
+                setting = ClipboardSkipDeleteConfirmation,
+                grouping = SettingItemGrouping.GroupLast,
+                iconographySpace = false,
             ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
         )
     )

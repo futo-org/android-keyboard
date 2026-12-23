@@ -2,7 +2,6 @@ package org.futo.inputmethod.latin.uix.settings.pages
 
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +51,7 @@ import org.futo.inputmethod.latin.TextInputBufferedIC
 import org.futo.inputmethod.latin.VoiceInputAlternativeIC
 import org.futo.inputmethod.latin.VoiceInputAlternativeICComposing
 import org.futo.inputmethod.latin.uix.AndroidTextInput
+import org.futo.inputmethod.latin.uix.CAN_EXPAND_SPACE
 import org.futo.inputmethod.latin.uix.DebugOnly
 import org.futo.inputmethod.latin.uix.HiddenKeysSetting
 import org.futo.inputmethod.latin.uix.IMPORT_SETTINGS_REQUEST
@@ -73,6 +73,8 @@ import org.futo.inputmethod.latin.uix.settings.SettingsMenus
 import org.futo.inputmethod.latin.uix.settings.VoiceInputSwitchActivity
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
+import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
+import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.theme.TonalPalette
 import org.futo.inputmethod.latin.uix.theme.dynamicTonalPalette
 import org.futo.inputmethod.latin.uix.theme.serialization.AlphaOrder
@@ -90,7 +92,7 @@ val IS_DEVELOPER = SettingsKey(booleanPreferencesKey("isDeveloperMode"), false)
 fun DevKeyboardScreen(navController: NavHostController = rememberNavController()) {
     Box {
         ScrollableList {
-            ScreenTitle("Keyboard screen", showBack = true, navController)
+            ScreenTitle("Keyboard screen", showBack = true)
 
             AndroidTextInput()
         }
@@ -136,7 +138,7 @@ fun DevPaletteScreen(navController: NavHostController = rememberNavController())
     val context = LocalContext.current
     val palette = remember { dynamicTonalPalette(context) }
     ScrollableList {
-        ScreenTitle("Tonal palette", showBack = true, navController)
+        ScreenTitle("Tonal palette", showBack = true)
         Row {
             TonesList(palette, "primary")
             TonesList(palette, "secondary")
@@ -199,7 +201,7 @@ fun DevThemeImportScreen(navController: NavHostController = rememberNavControlle
     }
     Box {
         ScrollableList {
-            ScreenTitle("Theme development", showBack = true, navController)
+            ScreenTitle("Theme development", showBack = true)
             Text("Push the theme zip file via adb and tap button below to re-import it")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
@@ -224,7 +226,7 @@ fun DeveloperScreen(navController: NavHostController = rememberNavController()) 
     val scope = LocalLifecycleOwner.current
 
     ScrollableList {
-        ScreenTitle("Developer", showBack = true, navController)
+        ScreenTitle("Developer", showBack = true)
 
         SettingToggleDataStore(title = "Developer mode", setting = IS_DEVELOPER)
 
@@ -327,6 +329,29 @@ fun DeveloperScreen(navController: NavHostController = rememberNavController()) 
                 SwipeDecoderDictionary.debugLogUntil = System.currentTimeMillis() + 5L * 60L * 1000L
             }
         )
+
+        ScreenTitle("Deprecated settings")
+        listOf(
+            userSettingNavigationItem(
+                title = R.string.prediction_settings_transformer_models,
+                style = NavigationItemStyle.HomeTertiary,
+                navigateTo = "models",
+                icon = R.drawable.cpu
+            ),
+
+            userSettingNavigationItem(
+                title = R.string.prediction_settings_transformer_advanced_params,
+                style = NavigationItemStyle.HomeSecondary,
+                navigateTo = "advancedparams",
+                icon = R.drawable.code
+            ),
+
+            userSettingToggleDataStore(
+                title = R.string.voice_input_settings_long_form,
+                subtitle = R.string.voice_input_settings_long_form_subtitle,
+                setting = CAN_EXPAND_SPACE
+            ),
+        ).forEach { it.component() }
 
         ScreenTitle(title = "Payment stuff")
 

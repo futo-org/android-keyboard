@@ -38,6 +38,7 @@ import okio.buffer
 import okio.sink
 import okio.source
 import org.futo.inputmethod.latin.ActiveSubtype
+import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.Subtypes
 import org.futo.inputmethod.latin.SubtypesSetting
 import org.futo.inputmethod.latin.uix.theme.presets.ClassicMaterialDark
@@ -263,6 +264,12 @@ class DataStoreHelper {
             }
         }
 
+        fun requireInit() {
+            if(!initialized && BuildConfig.DEBUG) {
+                throw IllegalStateException("DataStoreHelper is not ready")
+            }
+        }
+
         @JvmStatic
         fun<T> getSettingOrNull(key: Preferences.Key<T>): T? = currentPreferences[key]
 
@@ -279,11 +286,7 @@ class DataStoreHelper {
 
 
 fun <T> Context.getSetting(key: Preferences.Key<T>, default: T): T {
-    /*val valueFlow: Flow<T> =
-        this.dataStore.data.map { preferences -> preferences[key] ?: default }.take(1)
-
-    return valueFlow.first()*/
-
+    DataStoreHelper.requireInit()
     return DataStoreHelper.getSetting(key, default)
 }
 
@@ -298,16 +301,7 @@ suspend fun <T> Context.setSetting(key: Preferences.Key<T>, value: T) {
 }
 
 
-fun <T> Context.getSettingBlocking(key: Preferences.Key<T>, default: T): T {
-    /*
-    val context = this
-
-    return runBlocking {
-        context.getSetting(key, default)
-    }*/
-
-    return DataStoreHelper.getSetting(key, default)
-}
+fun <T> Context.getSettingBlocking(key: Preferences.Key<T>, default: T): T = getSetting(key, default)
 
 fun <T> Context.getSettingBlocking(key: SettingsKey<T>): T {
     return getSettingBlocking(key.key, key.default)

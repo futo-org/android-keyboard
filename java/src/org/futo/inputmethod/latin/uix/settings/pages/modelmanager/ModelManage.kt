@@ -29,6 +29,7 @@ import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.theme.Typography
 import org.futo.inputmethod.latin.uix.urlEncode
@@ -46,9 +47,10 @@ fun DamagedModelScreen(model: ModelInfoLoader, navController: NavHostController 
 
 
     ScrollableList {
-        ScreenTitle(model.name, showBack = true, navController)
+        ScreenTitle(model.name, showBack = true)
 
-        Tip("This model is damaged, its metadata could not be loaded. It may be corrupt or it may not be a valid model file.")
+        Tip("This model is damaged, its metadata could not be loaded. It may be corrupt or it may not be a valid model file.",
+            TipKind.Error)
 
         NavigationItem(
             title = "Visit FAQ",
@@ -99,14 +101,14 @@ fun ManageModelScreen(model: ModelInfo = PreviewModels[0], navController: NavHos
     val finetuningEnabled = useDataStore(key = USE_TRANSFORMER_FINETUNING.key, default = USE_TRANSFORMER_FINETUNING.default)
 
     ScrollableList {
-        ScreenTitle(name, showBack = true, navController)
+        ScreenTitle(name, showBack = true)
 
         if(model.finetune_count > 0) {
-            Tip("This is a version of the model fine-tuned on your private typing data. Avoid sharing the exported file with other people!")
+            Tip("This is a version of the model fine-tuned on your private typing data. Avoid sharing the exported file with other people!", TipKind.Info)
         }
 
         if(model.features.isEmpty() || model.tokenizer_type == "None" || model.languages.isEmpty()) {
-            Tip("This model does not appear to be supported, you may not be able to use it.")
+            Tip("This model does not appear to be supported, you may not be able to use it.", TipKind.Error)
         }
         ScreenTitle("Details")
         val data = listOf(

@@ -113,7 +113,7 @@ fun FinetuneModelScreen(file: File? = null, navController: NavHostController = r
     val customData = remember { mutableStateOf("") }
 
     ScrollableList {
-        ScreenTitle("Finetuning", showBack = true, navController)
+        ScreenTitle("Finetuning", showBack = true)
 
         if(trainingState.value.state == TrainingState.Training && TrainingWorkerStatus.isTraining.value) {
             Text("Currently busy finetuning ${trainingState.value.model}")

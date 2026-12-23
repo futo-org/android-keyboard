@@ -168,7 +168,7 @@ fun BuggyTextEditVariations(navController: NavHostController = rememberNavContro
     val config = remember { mutableStateOf(BuggyEditorConfiguration()) }
 
     ScrollableList {
-        ScreenTitle("Text Edit Variations", showBack = true, navController)
+        ScreenTitle("Text Edit Variations", showBack = true)
 
         SettingToggleRaw("setComposingTextDoesNotCompose",
             config.value.setComposingTextDoesNotCompose,

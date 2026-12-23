@@ -1,7 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -12,6 +11,7 @@ import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.SettingSlider
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.xlm.AutocorrectThresholdSetting
 import org.futo.inputmethod.latin.xlm.BinaryDictTransformerWeightSetting
 
@@ -20,9 +20,9 @@ import org.futo.inputmethod.latin.xlm.BinaryDictTransformerWeightSetting
 fun AdvancedParametersScreen(navController: NavHostController = rememberNavController()) {
     val resources = LocalResources.current
     ScrollableList {
-        ScreenTitle(stringResource(R.string.prediction_settings_transformer_advanced_params), showBack = true, navController)
+        ScreenTitle(stringResource(R.string.prediction_settings_transformer_advanced_params), showBack = true)
 
-        Tip(stringResource(R.string.prediction_settings_transformer_advanced_params_experimental_notice))
+        Tip(stringResource(R.string.prediction_settings_transformer_advanced_params_experimental_notice), TipKind.Info)
 
         SettingSlider(
             title = stringResource(R.string.prediction_settings_transformer_advanced_params_transformer_lm_strength),

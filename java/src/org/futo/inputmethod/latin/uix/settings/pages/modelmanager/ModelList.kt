@@ -20,6 +20,7 @@ import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.ScrollableList
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.TipKind
 import org.futo.inputmethod.latin.xlm.ModelInfo
 import org.futo.inputmethod.latin.xlm.ModelPaths
 import org.futo.inputmethod.updates.openURI
@@ -64,9 +65,9 @@ fun ModelListScreen(navController: NavHostController = rememberNavController()) 
     }
 
     ScrollableList {
-        ScreenTitle(stringResource(R.string.prediction_settings_transformer_models), showBack = true, navController)
+        ScreenTitle(stringResource(R.string.prediction_settings_transformer_models), showBack = true)
 
-        Tip(stringResource(R.string.prediction_settings_transformer_english_notice))
+        Tip(stringResource(R.string.prediction_settings_transformer_english_notice), TipKind.Info)
 
         modelsByLanguage.forEach { item ->
             Spacer(modifier = Modifier.height(32.dp))

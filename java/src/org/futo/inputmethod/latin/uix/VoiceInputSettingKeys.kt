@@ -35,7 +35,7 @@ val PREFER_BLUETOOTH = SettingsKey(
 )
 
 val CAN_EXPAND_SPACE = SettingsKey(
-    key = booleanPreferencesKey("can_expand_space"),
+    key = booleanPreferencesKey("can_expand_space2"),
     default = true
 )
 

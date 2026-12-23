@@ -229,7 +229,7 @@ private class SpecialDecoder private constructor(
     }
 }
 
-val LegacySwipeSetting = SettingsKey(booleanPreferencesKey("swipe_mode_legacy"), false)
+val LegacySwipeSetting = SettingsKey(booleanPreferencesKey("swipe_mode_legacy2"), false)
 val DisplayTop4Setting = SettingsKey(booleanPreferencesKey("swipe_use_top4_suggestions"), true)
 
 val SwipeSpecialDecoderSetting = SettingsKey(booleanPreferencesKey("__experimental_swipe_special_decoder"), true)

@@ -293,7 +293,7 @@ fun DevLayoutEdit(navController: NavHostController = rememberNavController(), i:
     }
 
     ScrollableList {
-        ScreenTitle("Custom Layout $i", showBack = false, navController)
+        ScreenTitle("Custom Layout $i", showBack = false)
         LayoutEditor(layout, onSave = { updated ->
             val newList = getCustomLayouts(context).toMutableList()
             newList.removeAt(i)
@@ -316,7 +316,7 @@ fun DevLayoutEditor(navController: NavHostController = rememberNavController()) 
     val customLayouts: List<CustomLayout> = remember { getCustomLayouts(context) }
 
     ScrollableList {
-        ScreenTitle("Custom Layouts", showBack = true, navController)
+        ScreenTitle("Custom Layouts", showBack = true)
 
         customLayouts.forEachIndexed { i, it ->
             NavigationItem(

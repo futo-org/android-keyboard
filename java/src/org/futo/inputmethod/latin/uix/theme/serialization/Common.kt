@@ -66,7 +66,7 @@ fun argbLongToHexColorString(argb: Long, hexOrder: AlphaOrder): String {
 }
 
 val Color.long get() = toArgb().toUInt().toLong()
-
+val Color.hexRGBA get() = argbLongToHexColorString(long, AlphaOrder.RGBA)
 
 interface SerializableTheme {
     fun toKeyboardScheme(ctx: ThemeDecodingContext): KeyboardColorScheme

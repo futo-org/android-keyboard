@@ -79,7 +79,7 @@ public final class AudioAndHapticFeedbackManager {
         if (mSettingsValues == null || !mSettingsValues.mSoundOn || mAudioManager == null) {
             return false;
         }
-        return mAudioManager.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
+        return !mAudioManager.isStreamMute(AudioManager.STREAM_SYSTEM);
     }
 
     public void performAudioFeedback(final int code) {

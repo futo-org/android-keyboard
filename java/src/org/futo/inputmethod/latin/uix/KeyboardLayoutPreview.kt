@@ -37,7 +37,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-fun KeyboardViewCompose(keyboard: Keyboard?, width: Dp, customThemeCtx: Context?) {
+fun KeyboardViewCompose(keyboard: Keyboard?, width: Dp, customThemeCtx: Context?, modifier: Modifier = Modifier) {
     if(keyboard == null) {
         val presumedHeight = width * 0.61f
 
@@ -63,7 +63,7 @@ fun KeyboardViewCompose(keyboard: Keyboard?, width: Dp, customThemeCtx: Context?
         )
     }
 
-    Box(modifier = Modifier.size(width, height)) {
+    Box(modifier = modifier.size(width, height)) {
         key(DynamicThemeProvider.obtainFromContext(ctx)) {
             AndroidView(
                 factory = { context ->
@@ -78,7 +78,7 @@ fun KeyboardViewCompose(keyboard: Keyboard?, width: Dp, customThemeCtx: Context?
 }
 
 @Composable
-fun KeyboardLayoutPreview(id: String, width: Dp = 172.dp, locale: Locale? = null, shifted: Boolean = false, customThemeCtx: Context? = null) {
+fun KeyboardLayoutPreview(id: String, width: Dp = 172.dp, locale: Locale? = null, shifted: Boolean = false, customThemeCtx: Context? = null, modifier: Modifier = Modifier) {
     val context = customThemeCtx ?: LocalContext.current
 
     val layout = remember(id) {
@@ -99,7 +99,7 @@ fun KeyboardLayoutPreview(id: String, width: Dp = 172.dp, locale: Locale? = null
 
     val keyboard = remember { mutableStateOf<Keyboard?>(null) }
 
-    KeyboardViewCompose(keyboard.value, width, customThemeCtx)
+    KeyboardViewCompose(keyboard.value, width, customThemeCtx, modifier = modifier)
 
     LaunchedEffect(id) {
         withContext(Dispatchers.Default) {

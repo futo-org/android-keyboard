@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -37,6 +38,7 @@ import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.LocalNavController
 import org.futo.inputmethod.latin.uix.SettingsTextEdit
 import org.futo.inputmethod.latin.uix.settings.BottomSpacer
+import org.futo.inputmethod.latin.uix.settings.LocalIsInSearch
 import org.futo.inputmethod.latin.uix.settings.NavigationItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.SettingsMenus
@@ -126,74 +128,77 @@ fun SearchScreen(navController: NavHostController = rememberNavController()) {
     val query = normalizeString(textFieldValue.value)
     val results = searchResults(query)
 
-    LazyColumn {
-        item {
-            Box(Modifier.padding(8.dp)) {
-                SettingsTextEdit(textFieldValue, icon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = stringResource(R.string.settings_search_menu_title)
-                    )
-                }, autofocus = true)
-            }
-        }
-
-        if(query.isBlank()) {
+    CompositionLocalProvider(LocalIsInSearch provides true) {
+        LazyColumn {
             item {
-                Text(
-                    stringResource(R.string.settings_search_enter_your_search),
-                    style = Typography.Heading.Medium.copy(fontStyle = FontStyle.Italic),
-                    color = MaterialTheme.colorScheme.outline,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth()
-                )
-            }
-        } else if(results.isEmpty()) {
-            item {
-                Text(
-                    stringResource(R.string.settings_search_no_options_found),
-                    style = Typography.Heading.Medium.copy(fontStyle = FontStyle.Italic),
-                    color = MaterialTheme.colorScheme.outline,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth()
-                )
-            }
-        } else {
-            results.forEach {
-                val menu = it.first
-                val settings = it.second
-                item {
-                    val nav = LocalNavController.current
-                    Row(Modifier
-                        .clickable {
-                            nav!!.navigate(menu.navPath)
-                        }
-                        .padding(16.dp)) {
-                        Text(
-                            stringResource(menu.title),
-                            style = Typography.Heading.Medium,
-                            modifier = Modifier
-                                .align(CenterVertically)
-                                .weight(1.0f)
+                Box(Modifier.padding(8.dp)) {
+                    SettingsTextEdit(textFieldValue, icon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = stringResource(R.string.settings_search_menu_title)
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Default.ArrowForward, contentDescription = null)
+                    }, autofocus = true)
+                }
+            }
+
+            if (query.isBlank()) {
+                item {
+                    Text(
+                        stringResource(R.string.settings_search_enter_your_search),
+                        style = Typography.Heading.Medium.copy(fontStyle = FontStyle.Italic),
+                        color = MaterialTheme.colorScheme.outline,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .fillMaxWidth()
+                    )
+                }
+            } else if (results.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.settings_search_no_options_found),
+                        style = Typography.Heading.Medium.copy(fontStyle = FontStyle.Italic),
+                        color = MaterialTheme.colorScheme.outline,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .fillMaxWidth()
+                    )
+                }
+            } else {
+                results.forEach {
+                    val menu = it.first
+                    val settings = it.second
+                    item {
+                        val nav = LocalNavController.current
+                        Row(
+                            Modifier
+                            .clickable {
+                                nav!!.navigate(menu.navPath)
+                            }
+                            .padding(16.dp)) {
+                            Text(
+                                stringResource(menu.title),
+                                style = Typography.Heading.Medium,
+                                modifier = Modifier
+                                    .align(CenterVertically)
+                                    .weight(1.0f)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.Default.ArrowForward, contentDescription = null)
+                        }
+                    }
+                    items(settings) {
+                        it.component()
+                    }
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                        HorizontalDivider()
                     }
                 }
-                items(settings) {
-                    it.component()
-                }
-                item {
-                    Spacer(Modifier.height(8.dp))
-                    HorizontalDivider()
-                }
-            }
 
-            item { BottomSpacer() }
+                item { BottomSpacer() }
+            }
         }
     }
 }
