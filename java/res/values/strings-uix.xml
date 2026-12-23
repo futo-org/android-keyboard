@@ -463,7 +463,7 @@
     <string name="morekey_settings_spacebar_hold_shortcut">Hold</string>
     <string name="morekey_settings_spacebar_hold_shortcut_cursor">Move cursor</string>
     <string name="morekey_settings_spacebar_hold_shortcut_language">Switch language</string>
-    <string name="morekey_settings_spacebar_hold_shortcut_cursor_full">Hold then swipe to move cursor</string>
+    <string name="morekey_settings_spacebar_hold_shortcut_cursor_full">Hold to move cursor</string>
     <string name="morekey_settings_spacebar_hold_shortcut_language_full">Hold still to switch language</string>
 
     <!-- Types of morekeys that can be configured, and examples of them -->

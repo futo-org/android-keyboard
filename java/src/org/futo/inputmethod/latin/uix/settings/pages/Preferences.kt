@@ -11,13 +11,11 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
@@ -26,7 +24,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -41,7 +39,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -112,10 +109,7 @@ import org.futo.inputmethod.latin.uix.LocalKeyboardScheme
 import org.futo.inputmethod.latin.uix.LocalNavController
 import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.getSettingBlocking
-import org.futo.inputmethod.latin.uix.setSettingBlocking
 import org.futo.inputmethod.latin.uix.settings.BottomSpacer
-import org.futo.inputmethod.latin.uix.settings.DataStoreItem
-import org.futo.inputmethod.latin.uix.settings.DropDownPickerSettingItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
@@ -140,11 +134,9 @@ import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsInt
 import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
-import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleSharedPrefs
 import org.futo.inputmethod.latin.uix.theme.Typography
-import org.futo.inputmethod.v2keyboard.KeyboardSettings
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -976,14 +968,19 @@ val PreferencesSettingsMenu = UserSettingsMenu(
                     default = oldSetting.value
                 )
 
-                SettingToggleRaw(
-                    title = stringResource(R.string.morekey_settings_backspace_hold_delete_words),
-                    enabled = setting.value == Settings.BACKSPACE_MODE_WORDS,
-                    setValue = { to ->
-                        setting.setValue(if (to) Settings.BACKSPACE_MODE_WORDS else Settings.BACKSPACE_MODE_CHARACTERS)
-                    }
+                SettingRadio(
+                    title = stringResource(R.string.morekey_settings_spacebar_hold_shortcut),
+                    options = listOf(Settings.BACKSPACE_MODE_CHARACTERS, Settings.BACKSPACE_MODE_WORDS),
+                    optionNames = listOf(
+                        stringResource(R.string.morekey_settings_backspace_hold_delete_characters),
+                        stringResource(R.string.morekey_settings_backspace_hold_delete_words),
+                    ),
+                    setting = setting,
+                    noGrouping = true,
                 )
             }
+
+            Box(Modifier.padding(24.dp, 6.dp)) { HorizontalDivider(color = MaterialTheme.colorScheme.outline) }
 
             run {
                 val setting = useSharedPrefsInt(
@@ -993,16 +990,16 @@ val PreferencesSettingsMenu = UserSettingsMenu(
 
                 val deleteModes = mapOf(
                     Settings.BACKSPACE_MODE_OFF to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_off),
-                    Settings.BACKSPACE_MODE_CHARACTERS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_characters),
-                    Settings.BACKSPACE_MODE_WORDS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_words),
+                    Settings.BACKSPACE_MODE_CHARACTERS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_characters_full),
+                    Settings.BACKSPACE_MODE_WORDS to stringResource(R.string.morekey_settings_backspace_swipe_to_delete_words_full),
                 )
 
-                DropDownPickerSettingItem(
-                    label = stringResource(R.string.morekey_settings_backspace_swipe_to_delete),
+                SettingRadio(
+                    title = stringResource(R.string.morekey_settings_spacebar_swipe_shortcut),
                     options = deleteModes.keys.toList(),
-                    selection = setting.value,
-                    onSet = { setting.setValue(it) },
-                    getDisplayName = { deleteModes[it] ?: "?" },
+                    optionNames = deleteModes.values.toList(),
+                    setting = setting,
+                    noGrouping = true,
                 )
             }
         },
@@ -1018,18 +1015,20 @@ val PreferencesSettingsMenu = UserSettingsMenu(
 
                 val modes = mapOf(
                     Settings.SPACEBAR_MODE_OFF to stringResource(R.string.morekey_settings_spacebar_swipe_shortcut_off),
-                    Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_swipe_shortcut_cursor),
-                    Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_swipe_shortcut_language),
+                    Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_swipe_shortcut_cursor_full),
+                    Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_swipe_shortcut_language_full),
                 )
 
-                DropDownPickerSettingItem(
-                    label = stringResource(R.string.morekey_settings_spacebar_swipe_shortcut),
+                SettingRadio(
+                    title = stringResource(R.string.morekey_settings_spacebar_swipe_shortcut),
                     options = modes.keys.toList(),
-                    selection = setting.value,
-                    onSet = { setting.setValue(it) },
-                    getDisplayName = { modes[it] ?: "?" },
+                    optionNames = modes.values.toList(),
+                    setting = setting,
+                    noGrouping = true,
                 )
             }
+
+            Box(Modifier.padding(24.dp, 6.dp)) { HorizontalDivider(color = MaterialTheme.colorScheme.outline) }
 
             run {
                 val setting = useSharedPrefsInt(
@@ -1038,16 +1037,16 @@ val PreferencesSettingsMenu = UserSettingsMenu(
                 )
 
                 val modes = mapOf(
-                    Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
-                    Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
+                    Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor_full),
+                    Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language_full),
                 )
 
-                DropDownPickerSettingItem(
-                    label = stringResource(R.string.morekey_settings_spacebar_hold_shortcut),
+                SettingRadio(
+                    title = stringResource(R.string.morekey_settings_spacebar_hold_shortcut),
                     options = modes.keys.toList(),
-                    selection = setting.value,
-                    onSet = { setting.setValue(it) },
-                    getDisplayName = { modes[it] ?: "?" },
+                    optionNames = modes.values.toList(),
+                    setting = setting,
+                    noGrouping = true,
                 )
             }
         },
