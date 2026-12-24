@@ -427,7 +427,7 @@ dependencies {
     // For MOZC
     implementation 'com.google.protobuf:protobuf-javalite:3.8.0'
     implementation 'com.google.guava:guava:33.4.8-android'
-    implementation 'org.futo.inputmethod:mozc:0.5.0-rc3'
+    implementation 'org.futo.inputmethod:mozc:0.5.0'
     // End for MOZC
 
     // For RIME
