@@ -43,6 +43,7 @@ import org.futo.inputmethod.latin.common.InputPointers;
 import org.futo.inputmethod.latin.define.DebugFlags;
 import org.futo.inputmethod.latin.settings.Settings;
 import org.futo.inputmethod.latin.settings.SettingsValues;
+import org.futo.inputmethod.latin.uix.actions.ActionRegistry;
 import org.futo.inputmethod.latin.utils.ResourceUtils;
 import org.futo.inputmethod.v2keyboard.Direction;
 
@@ -1241,6 +1242,15 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                 sListener.onMovingCursorLockEvent(true);
                 return;
             }else if(spacebarMode == Settings.SPACEBAR_MODE_OFF) {
+                return;
+            }else if(spacebarMode == Settings.SPACEBAR_MODE_VOICE && code == Constants.CODE_SPACE) {
+                // Long pressing the space key starts voice input.
+                cancelKeyTracking();
+                final int voiceCode = Constants.CODE_ACTION_0
+                        + ActionRegistry.INSTANCE.parseAction("voice_input");
+                sListener.onCodeInput(voiceCode, Constants.NOT_A_COORDINATE,
+                        Constants.NOT_A_COORDINATE, false /* isKeyRepeat */);
+                sListener.onReleaseKey(code, false /* withSliding */);
                 return;
             }
 

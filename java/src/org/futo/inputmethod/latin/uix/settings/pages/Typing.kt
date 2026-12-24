@@ -625,6 +625,7 @@ val LongPressMenu = UserSettingsMenu(
             val modes = mapOf(
                 Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
                 Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
+                Settings.SPACEBAR_MODE_VOICE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_voice),
             )
 
             DropDownPickerSettingItem(
