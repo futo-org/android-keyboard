@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.text.InputType
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
@@ -111,6 +112,7 @@ import org.futo.inputmethod.latin.ATLCompat
 import org.futo.inputmethod.latin.AudioAndHapticFeedbackManager
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.FoldingOptions
+import org.futo.inputmethod.latin.InputAttributes
 import org.futo.inputmethod.latin.LanguageSwitcherDialog
 import org.futo.inputmethod.latin.LatinIME
 import org.futo.inputmethod.latin.R
@@ -128,6 +130,7 @@ import org.futo.inputmethod.latin.uix.actions.BugViewerAction
 import org.futo.inputmethod.latin.uix.actions.BugViewerState
 import org.futo.inputmethod.latin.uix.actions.KeyboardModeAction
 import org.futo.inputmethod.latin.uix.actions.PersistentEmojiState
+import org.futo.inputmethod.latin.uix.actions.clipboard.ClipboardAddSpaceAfterPaste
 import org.futo.inputmethod.latin.uix.actions.keyCode
 import org.futo.inputmethod.latin.uix.actions.keyCodeAlt
 import org.futo.inputmethod.latin.uix.resizing.KeyboardResizers
@@ -293,6 +296,59 @@ class UixActionKeyboardManager(val uixManager: UixManager, val latinIME: LatinIM
         } else {
             latinIME.latinIMELegacy.onTextInputWithSpace(v)
         }
+    }
+
+    override fun typePastedText(text: String) {
+        // Decide before typing, while the text after the cursor is still the original
+        val addSpace = shouldAddSpaceAfterPastedText(text)
+        typeText(text)
+
+        // Typed as a separate input so that a backspace right after removes only the space,
+        // rather than the whole pasted text
+        if(addSpace) typeText(" ")
+    }
+
+    /**
+     * Whether a space should follow [text] when it's pasted, if the user enabled that option.
+     * Based on the rules for automatic spaces (InputLogic.canInsertAutoSpace and
+     * insertOrSetPhantomSpace), but checks the app's own field rather than an overriding one such
+     * as the clipboard search box, since typeText always commits to the app's field.
+     */
+    private fun shouldAddSpaceAfterPastedText(text: String): Boolean {
+        if(!latinIME.getSetting(ClipboardAddSpaceAfterPaste)) return false
+        if(text.isEmpty() || text.last().isWhitespace()) return false
+
+        // Skip fields that aren't for prose: passwords, emails, URLs, numbers, list filters, and
+        // apps known to be code editors or terminals
+        val editorInfo = latinIME.getBaseInputEditorInfo() ?: return false
+        val attributes = InputAttributes(editorInfo, false, latinIME.packageName)
+        val variation = editorInfo.inputType and InputType.TYPE_MASK_VARIATION
+        if(!attributes.mIsGeneralTextInput
+            || !attributes.mShouldInsertSpacesAutomatically
+            || variation == InputType.TYPE_TEXT_VARIATION_FILTER
+        ) return false
+
+        // Chinese and Japanese aren't written with spaces, but they have no spacing rules of their
+        // own, so they get the default ones, which say that the language uses spaces
+        val settings = Settings.getInstance().current ?: return false
+        if(!settings.mSpacingAndPunctuations.currentLanguageHasSpaces
+            || settings.mLocale.language in setOf("zh", "ja")
+        ) return false
+
+        // Avoid a double space, or a space before closing punctuation, e.g. "(pasted|)". Two
+        // chars are read so that a code point made of a surrogate pair can be decoded
+        val textAfterCursor = latinIME.getBaseInputConnection()?.getTextAfterCursor(2, 0)
+        if(!textAfterCursor.isNullOrEmpty()) {
+            val codePoint = Character.codePointAt(textAfterCursor, 0)
+            // isSpaceChar also covers non-breaking spaces, which isWhitespace doesn't
+            if(Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint)) return false
+            // Punctuation that also takes a space before it, such as "?" in French, still gets one
+            if(settings.isUsuallyFollowedBySpace(codePoint)
+                && !settings.isUsuallyPrecededBySpace(codePoint)
+            ) return false
+        }
+
+        return true
     }
 
     override fun typeUri(

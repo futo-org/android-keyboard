@@ -60,6 +60,9 @@ interface KeyboardManagerForAction {
 
     fun typeText(v: String)
     fun typeTextSurroundedByWhitespace(v: String)
+
+    /** Types pasted text, followed by a space if the user enabled that and it suits the field */
+    fun typePastedText(text: String)
     fun typeUri(uri: Uri, mimeTypes: List<String>, ignoreConnectionOverride: Boolean = false): Boolean
     fun appSupportsImageInsertion(schema: String, ignoreConnectionOverride: Boolean): Boolean
     fun backspace(amount: Int)
