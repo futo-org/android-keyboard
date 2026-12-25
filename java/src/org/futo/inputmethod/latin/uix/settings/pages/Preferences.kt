@@ -1176,7 +1176,7 @@ val PreferencesSettingsMenu = UserSettingsMenu(
 
 
         UserSetting(
-            name = R.string.morekey_settings_backspace_swipe_and_hold_behavior_title,
+            name = R.string.morekey_settings_backspace_title,
             searchTagList = listOf(
                 R.string.morekey_settings_backspace_hold_delete_words,
                 R.string.morekey_settings_backspace_hold_delete_characters,
@@ -1215,7 +1215,7 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             }
 
             NavigationItem(
-                title = stringResource(R.string.morekey_settings_backspace_swipe_and_hold_behavior_title),
+                title = stringResource(R.string.morekey_settings_backspace_title),
                 subtitle = subtitle,
                 style = NavigationItemStyle.MiscNoArrow,
                 navigate = { nav?.navigate(PrivateNavPaths.BackspaceShortcut) },
