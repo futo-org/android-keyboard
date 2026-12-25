@@ -310,6 +310,8 @@
     <string name="settings_home_heading_input">Input</string>
     <string name="settings_home_heading_features">Features</string>
     <string name="settings_home_heading_other">Other</string>
+    <string name="settings_preferences_keypress_feedback_heading">Keypress</string>
+    <string name="settings_preferences_general_behavior_heading">Behavior</string>
 
     <!-- When adding a new language -->
     <string name="language_settings_title">Languages</string>

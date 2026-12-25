@@ -420,7 +420,7 @@ private fun<T> List<T>.indexOfLast(v: List<T>) = v.maxOf { indexOf(it) }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LongPressKeyLayoutEditor(expanded: Boolean) {
+private fun LongPressKeyLayoutEditor(expanded: Boolean, grouping: SettingItemGrouping = SettingItemGrouping.None) {
     val context = LocalContext.current
     val setting = useDataStore(LongPressKeyLayoutSetting)
 
@@ -443,7 +443,7 @@ private fun LongPressKeyLayoutEditor(expanded: Boolean) {
                 stringResource(R.string.morekey_settings_layout2_subtitle_customized)
             } else null,
             style = NavigationItemStyle.Misc,
-            grouping = SettingItemGrouping.GroupMid,
+            grouping = grouping,
             navigate = {
                 nav?.navigate(PrivateNavPaths.LongPressKeyLayout)
             },
@@ -661,7 +661,7 @@ private object PrivateNavPaths {
 }
 
 @Composable
-private fun AutoSpacesSetting(expanded: Boolean) {
+private fun AutoSpacesSetting(expanded: Boolean, grouping: SettingItemGrouping = SettingItemGrouping.None) {
     val altSpacesMode = useSharedPrefsInt(Settings.PREF_ALT_SPACES_MODE, Settings.DEFAULT_ALT_SPACES_MODE)
     val showingAll = remember { mutableStateOf(altSpacesMode.value == Settings.SPACES_MODE_NONE) }
     LaunchedEffect(altSpacesMode.value) {
@@ -713,7 +713,7 @@ private fun AutoSpacesSetting(expanded: Boolean) {
             },
             style = NavigationItemStyle.MiscNoArrow,
             iconographySpace = false,
-            grouping = SettingItemGrouping.GroupAlone
+            grouping = grouping
         )
     }
 }
@@ -1085,9 +1085,14 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             iconographySpace = false,
         ).copy(searchTags = R.string.morekey_settings_show_hints_tags),
 
-        UserSetting(name = R.string.morekey_settings_layout2) {
-            LongPressKeyLayoutEditor(expanded = false)
-        },
+        userSettingToggleSharedPrefs(
+            title = R.string.keyboard_settings_period_key2,
+            subtitle = R.string.keyboard_settings_period_key_subtitle2,
+            key = Settings.PREF_ENABLE_ALT_PERIOD_KEY,
+            default = {false},
+            grouping = SettingItemGrouping.GroupMid,
+            iconographySpace = false,
+        ),
 
         UserSetting(
             name = R.string.morekey_settings_duration,
@@ -1107,14 +1112,10 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             )
         },
 
-        userSettingToggleSharedPrefs(
-            title = R.string.keyboard_settings_period_key2,
-            subtitle = R.string.keyboard_settings_period_key_subtitle2,
-            key = Settings.PREF_ENABLE_ALT_PERIOD_KEY,
-            default = {false},
-            grouping = SettingItemGrouping.GroupLast,
-            iconographySpace = false,
-        ),
+        UserSetting(name = R.string.morekey_settings_layout2) {
+            LongPressKeyLayoutEditor(expanded = false, grouping = SettingItemGrouping.GroupLast)
+        },
+
 
         userSettingToggleSharedPrefs(
             title = R.string.keyboard_settings_show_number_row,
@@ -1135,6 +1136,10 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             iconographySpace = false,
         ),
 
+        userSettingDecorationOnly {
+            SmallSettingsHeading(stringResource(R.string.settings_preferences_general_behavior_heading))
+        },
+
         userSettingToggleSharedPrefs(
             title = R.string.auto_cap,
             subtitle = R.string.auto_cap_summary,
@@ -1143,6 +1148,15 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             grouping = SettingItemGrouping.GroupFirst,
             iconographySpace = false,
         ),
+
+        userSettingToggleSharedPrefs(
+            title = R.string.typing_settings_revert_correction_on_backspace,
+            key = Settings.PREF_BACKSPACE_UNDO_AUTOCORRECT,
+            default = {true},
+            grouping = SettingItemGrouping.GroupMid,
+            iconographySpace = false,
+        ),
+
         userSettingToggleSharedPrefs(
             title = R.string.use_double_space_period,
             subtitle = R.string.use_double_space_period_summary,
@@ -1152,51 +1166,17 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             iconographySpace = false,
         ),
 
-        userSettingToggleSharedPrefs(
-            title = R.string.typing_settings_revert_correction_on_backspace,
-            key = Settings.PREF_BACKSPACE_UNDO_AUTOCORRECT,
-            default = {true},
-            grouping = SettingItemGrouping.GroupLast,
-            iconographySpace = false,
-        ),
-
         UserSetting(
             name = R.string.typing_settings_auto_space_mode,
             component = {
-                AutoSpacesSetting(false)
+                AutoSpacesSetting(false, grouping = SettingItemGrouping.GroupLast)
             }
         ),
 
-        userSettingToggleSharedPrefs(
-            title = R.string.popup_on_keypress,
-            key = Settings.PREF_POPUP_ON,
-            default = {booleanResource(R.bool.config_default_key_preview_popup)},
-            grouping = SettingItemGrouping.GroupFirst,
-            iconographySpace = false,
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.vibrate_on_keypress,
-            key = Settings.PREF_VIBRATE_ON,
-            default = {booleanResource(R.bool.config_default_vibration_enabled)},
-            grouping = SettingItemGrouping.GroupMid,
-            iconographySpace = false,
-            submenu = PrivateNavPaths.KeypressVibration,
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.sound_on_keypress,
-            key = Settings.PREF_SOUND_ON,
-            default = {booleanResource(R.bool.config_default_sound_enabled)},
-            grouping = SettingItemGrouping.GroupLast,
-            iconographySpace = false,
-            submenu = PrivateNavPaths.KeypressSound,
-        ),
 
-        userSettingDecorationOnly {
-            SmallSettingsHeading(stringResource(R.string.swipe_settings_configure_shortcuts))
-        },
 
         UserSetting(
-            name = R.string.morekey_settings_backspace_title,
+            name = R.string.morekey_settings_backspace_swipe_and_hold_behavior_title,
             searchTagList = listOf(
                 R.string.morekey_settings_backspace_hold_delete_words,
                 R.string.morekey_settings_backspace_hold_delete_characters,
@@ -1235,7 +1215,7 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             }
 
             NavigationItem(
-                title = stringResource(R.string.morekey_settings_backspace_title),
+                title = stringResource(R.string.morekey_settings_backspace_swipe_and_hold_behavior_title),
                 subtitle = subtitle,
                 style = NavigationItemStyle.MiscNoArrow,
                 navigate = { nav?.navigate(PrivateNavPaths.BackspaceShortcut) },
@@ -1294,6 +1274,33 @@ val PreferencesSettingsMenu = UserSettingsMenu(
             )
         },
 
+        userSettingDecorationOnly {
+            SmallSettingsHeading(stringResource(R.string.settings_preferences_keypress_feedback_heading))
+        },
+
+        userSettingToggleSharedPrefs(
+            title = R.string.popup_on_keypress,
+            key = Settings.PREF_POPUP_ON,
+            default = {booleanResource(R.bool.config_default_key_preview_popup)},
+            grouping = SettingItemGrouping.GroupFirst,
+            iconographySpace = false,
+        ),
+        userSettingToggleSharedPrefs(
+            title = R.string.vibrate_on_keypress,
+            key = Settings.PREF_VIBRATE_ON,
+            default = {booleanResource(R.bool.config_default_vibration_enabled)},
+            grouping = SettingItemGrouping.GroupMid,
+            iconographySpace = false,
+            submenu = PrivateNavPaths.KeypressVibration,
+        ),
+        userSettingToggleSharedPrefs(
+            title = R.string.sound_on_keypress,
+            key = Settings.PREF_SOUND_ON,
+            default = {booleanResource(R.bool.config_default_sound_enabled)},
+            grouping = SettingItemGrouping.GroupLast,
+            iconographySpace = false,
+            submenu = PrivateNavPaths.KeypressSound,
+        ),
 
         /*userSettingNavigationItem(
             title = R.string.size_settings_title,
