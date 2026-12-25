@@ -322,7 +322,6 @@ val languageIdentities = mapOf(
     "de" to "DE",
     "dz" to "BT",
     "el" to "GR",
-    "en-Shaw" to "GB",
     "es" to "ES",
     "fi" to "FI",
     "fr" to "FR",
