@@ -1448,7 +1448,7 @@ class UixManager(private val latinIME: LatinIME) {
 
     fun cleanUpPersistentStates() {
         for((key, value) in persistentStates.entries) {
-            if(currWindowAction != key) {
+            if(currWindowAction.value != key) {
                 latinIME.lifecycleScope.launch { value?.cleanUp() }
             }
         }
