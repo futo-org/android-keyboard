@@ -172,6 +172,13 @@ val ClipboardSkipDeleteConfirmation = SettingsKey(
     false
 )
 
+// Pinned clips are locked: no remove button and no unpinning until the lock is tapped open.
+// Unlocks only last until the clipboard window is closed.
+val ClipboardLockPinned = SettingsKey(
+    booleanPreferencesKey("clipboard_lock_pinned"),
+    true
+)
+
 val ClipboardSaveImages = SettingsKey(
     booleanPreferencesKey("clipboard_save_images"),
     true
@@ -215,6 +222,10 @@ data class ClipboardEntry(
     val sizeMb: Float? = null,
 )
 
+// Identifies a clip by its content, so it survives timestamp/pin changes (copy() makes a new entry)
+internal fun ClipboardEntry.contentKey(): String? =
+    text?.let { "t:$it" } ?: backingFile?.let { "f:$it" } ?: uri?.let { "u:$it" }
+
 fun ClipboardEntry.getFile(context: Context): File? =
     backingFile?.let { File(context.clipboardDir, it) }
 
@@ -248,7 +259,17 @@ object ClipboardThumbCache {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPaste: (ClipboardEntry) -> Unit, onRemove: (ClipboardEntry) -> Unit, onPin: (ClipboardEntry) -> Unit, bitmapOverride: ImageBitmap? = null) {
+fun ClipboardEntryView(
+    modifier: Modifier,
+    clipboardEntry: ClipboardEntry,
+    onPaste: (ClipboardEntry) -> Unit,
+    onRemove: (ClipboardEntry) -> Unit,
+    onPin: (ClipboardEntry) -> Unit,
+    bitmapOverride: ImageBitmap? = null,
+    // null = this entry has no lock (not pinned, or locking is off in settings)
+    onToggleLock: ((ClipboardEntry) -> Unit)? = null,
+    locked: Boolean = false,
+) {
     val context = LocalContext.current
 
     val bitmap = remember(clipboardEntry) {
@@ -281,7 +302,9 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
             indication = ripple(),
             enabled = true,
             onClick = { onPaste(clipboardEntry) },
-            onLongClick = { onPin(clipboardEntry) }
+            // Long-press normally toggles the pin. On a locked clip it is swallowed, so a slow tap
+            // neither unpins it nor pastes it.
+            onLongClick = { if(!locked) onPin(clipboardEntry) }
         ).let {
             if(bitmap != null) {
                 val maxHeight = 120.dp
@@ -338,9 +361,10 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
     ) {
         Column {
             Row(modifier = Modifier.padding(0.dp)) {
+                // Locked: the pin stays as a status icon but can't be tapped (unlock first)
                 IconButton(onClick = {
                     onPin(clipboardEntry)
-                }, modifier = Modifier.size(32.dp)) {
+                }, enabled = !locked, modifier = Modifier.size(32.dp)) {
                     Icon(
                         painterResource(id = R.drawable.push_pin),
                         contentDescription = if(clipboardEntry.pinned) {
@@ -361,15 +385,41 @@ fun ClipboardEntryView(modifier: Modifier, clipboardEntry: ClipboardEntry, onPas
 
                 Spacer(modifier = Modifier.weight(1.0f))
 
-                IconButton(onClick = {
-                    onRemove(clipboardEntry)
-                }, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        painterResource(id = R.drawable.close),
-                        contentDescription = stringResource(R.string.action_clipboard_manager_remove_item),
-                        tint = contentColorFor(color),
-                        modifier = Modifier.size(16.dp)
-                    )
+                // Locked clips have no remove button. Once unlocked, the remove button appears to
+                // the LEFT of the lock, so the lock stays where it was: tapping twice in the same
+                // spot locks the clip again instead of reaching the remove button.
+                if(!locked) {
+                    IconButton(onClick = {
+                        onRemove(clipboardEntry)
+                    }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            painterResource(id = R.drawable.close),
+                            contentDescription = stringResource(R.string.action_clipboard_manager_remove_item),
+                            tint = contentColorFor(color),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+
+                if(onToggleLock != null) {
+                    IconButton(onClick = {
+                        onToggleLock(clipboardEntry)
+                    }, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            painterResource(id = if(locked) R.drawable.lock else R.drawable.unlock),
+                            contentDescription = if(locked) {
+                                stringResource(R.string.action_clipboard_manager_unlock_item)
+                            } else {
+                                stringResource(R.string.action_clipboard_manager_lock_item)
+                            },
+                            tint = if(locked) {
+                                contentColorFor(color)
+                            } else {
+                                contentColorFor(color).copy(alpha = 0.5f)
+                            },
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 
@@ -472,6 +522,11 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
 
     val clipboardHistory = mutableStateListOf<ClipboardEntry>()
 
+    // contentKey() of the clip that was copied last (the current clipboard). The clipboard window
+    // shows it first, above pinned clips. Not saved: after a keyboard restart it is looked up again
+    // from the system clipboard (resolveLastCopiedFromSystem).
+    val lastCopiedKey = mutableStateOf<String?>(null)
+
     // Primary file
     val clipboardFile = context.clipboardFile
     val atomicClipboardFile = AtomicFile(clipboardFile)
@@ -509,7 +564,7 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
         loadClipboard()
     }
 
-    internal fun onImageAdded(mimeTypes: List<String>, uri: Uri, timestamp: Long = System.currentTimeMillis(), keepUri: Boolean = false) {
+    internal fun onImageAdded(mimeTypes: List<String>, uri: Uri, timestamp: Long = System.currentTimeMillis(), keepUri: Boolean = false, fromClipboard: Boolean = false) {
         // We may get exceptions here from opening uri, invalid image, etc
         // so let's just ignore them
         try {
@@ -572,6 +627,8 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
                 mimeTypes = listOf(targetMime)
             )
             clipboardHistory.add(newEntry)
+            // Screenshots are added here too, but they are not on the clipboard
+            if(fromClipboard) lastCopiedKey.value = newEntry.contentKey()
         }catch(e: Exception) {
             throwIfDebug(e)
         } finally {
@@ -639,10 +696,11 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
                         mimeTypes = mimeTypes
                     )
                     clipboardHistory.add(newEntry)
+                    lastCopiedKey.value = newEntry.contentKey()
 
                     saveClipboard()
                 }else if (uri != null && canSaveImages) {
-                    onImageAdded(mimeTypes, uri, timestamp)
+                    onImageAdded(mimeTypes, uri, timestamp, fromClipboard = true)
                 }
             }
         }
@@ -978,7 +1036,26 @@ ${if(clipboardFileSwap.exists()) { clipboardFileSwap.readText() } else { "File d
             }
         }
         clipboardHistory.removeAll { it == item }
+        if(lastCopiedKey.value != null && lastCopiedKey.value == item.contentKey()) {
+            lastCopiedKey.value = null
+        }
         saveClipboard()
+    }
+
+    // After a keyboard restart lastCopiedKey is unknown: take it from the system clipboard if that
+    // text is in the history. Only the text field is read (no content:// URI is opened); images
+    // are found again on their next copy.
+    fun resolveLastCopiedFromSystem() {
+        if(lastCopiedKey.value != null) return
+        val text = try {
+            clipboardManager.primaryClip?.getItemAt(0)?.text?.toString()
+        } catch(_: Exception) {
+            null
+        } ?: return
+
+        if(clipboardHistory.any { it.text == text }) {
+            lastCopiedKey.value = "t:$text"
+        }
     }
 
     override suspend fun cleanUp() {
@@ -1021,7 +1098,14 @@ val ClipboardHistoryAction = Action(
         val unlocked = !manager.isDeviceLocked()
         val clipboardHistoryManager = persistent as ClipboardHistoryManager
 
+        // contentKey()s of pinned clips unlocked in this window. Every pinned clip locks again
+        // when the clipboard window is opened next time.
+        val unlockedPins = mutableStateListOf<String>()
+        fun isLocked(entry: ClipboardEntry, lockPinned: Boolean): Boolean =
+            lockPinned && entry.pinned && entry.contentKey().let { it != null && it !in unlockedPins }
+
         manager.getLifecycleScope().launch { clipboardHistoryManager.pruneOldItems() }
+        if(unlocked) clipboardHistoryManager.resolveLastCopiedFromSystem()
         object : ActionWindow() {
             @Composable
             override fun windowName(): String {
@@ -1040,6 +1124,7 @@ val ClipboardHistoryAction = Action(
                 Spacer(modifier = Modifier.weight(1.0f))
 
                 val resources = LocalResources.current
+                val lockPinned = useDataStoreValue(ClipboardLockPinned)
 
                 val clipboardHistory = useDataStore(ClipboardHistoryEnabled, blocking = true)
                 if(!clipboardHistory.value) return
@@ -1058,6 +1143,10 @@ val ClipboardHistoryAction = Action(
                     IconButton(onClick = {
                         val numUnpinnedItems =
                             clipboardHistoryManager.clipboardHistory.count { !it.pinned }
+                        val numLockedItems =
+                            clipboardHistoryManager.clipboardHistory.count { isLocked(it, lockPinned) }
+                        val numUnlockedPinnedItems =
+                            clipboardHistoryManager.clipboardHistory.count { it.pinned } - numLockedItems
                         if (clipboardHistoryManager.clipboardHistory.isEmpty()) {
                             manager.requestDialog(
                                 resources.getString(R.string.action_clipboard_manager_disable_text),
@@ -1069,14 +1158,28 @@ val ClipboardHistoryAction = Action(
                                 ),
                                 {}
                             )
+                        } else if (numUnpinnedItems == 0 && numUnlockedPinnedItems == 0) {
+                            // Everything is pinned and locked: nothing to clear or unpin
+                            manager.requestDialog(
+                                resources.getString(R.string.action_clipboard_manager_all_items_locked_text),
+                                listOf(
+                                    DialogRequestItem(resources.getString(R.string.action_clipboard_manager_ok_button)) {},
+                                ),
+                                {}
+                            )
                         } else if (numUnpinnedItems == 0) {
                             manager.requestDialog(
-                                resources.getString(R.string.action_clipboard_manager_unpin_all_items_text),
+                                if (numLockedItems > 0) {
+                                    resources.getString(R.string.action_clipboard_manager_unpin_unlocked_items_text)
+                                } else {
+                                    resources.getString(R.string.action_clipboard_manager_unpin_all_items_text)
+                                },
                                 listOf(
                                     DialogRequestItem(resources.getString(R.string.action_clipboard_manager_cancel_action_button)) {},
                                     DialogRequestItem(resources.getString(R.string.action_clipboard_manager_unpin_all_items_button)) {
                                         clipboardHistoryManager.clipboardHistory.toList().forEach {
-                                            if (it.pinned) {
+                                            if (it.pinned && !isLocked(it, lockPinned)) {
+                                                it.contentKey()?.let { key -> unlockedPins.remove(key) }
                                                 clipboardHistoryManager.onTogglePin(it)
                                             }
                                         }
@@ -1207,8 +1310,22 @@ val ClipboardHistoryAction = Action(
                                 else -> filtered
                             }
 
-                            sorted
+                            // The clip that was copied last goes first, above pinned clips, so it
+                            // isn't buried under them. The list is shown in reverse order, so
+                            // "first" is the end of the list.
+                            val lastCopiedKey = clipboardHistoryManager.lastCopiedKey.value
+                            val lastCopiedIdx = if(lastCopiedKey == null) -1 else {
+                                sorted.indexOfLast { it.contentKey() == lastCopiedKey }
+                            }
+
+                            if(lastCopiedIdx >= 0 && lastCopiedIdx < sorted.size - 1) {
+                                sorted.toMutableList().apply { add(removeAt(lastCopiedIdx)) }
+                            } else {
+                                sorted
+                            }
                         }
+
+                        val lockPinned = useDataStoreValue(ClipboardLockPinned)
 
                         if(clipboardList.isEmpty() && searching.value && searchQuery.isNotEmpty() && clipboardHistoryManager.clipboardHistory.isNotEmpty()) {
                             Text(
@@ -1253,8 +1370,19 @@ val ClipboardHistoryAction = Action(
                             }) { r_i ->
                                 val i = clipboardList.size - r_i - 1
                                 val entry = clipboardList[i]
+                                val entryLocked = isLocked(entry, lockPinned)
                                 ClipboardEntryView(
                                     modifier = Modifier.animateItem(),
+                                    locked = entryLocked,
+                                    onToggleLock = if(lockPinned && entry.pinned && entry.contentKey() != null) {
+                                        { e: ClipboardEntry ->
+                                            val key = e.contentKey()
+                                            if(key != null) {
+                                                if(key in unlockedPins) unlockedPins.remove(key) else unlockedPins.add(key)
+                                                manager.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
+                                            }
+                                        }
+                                    } else null,
                                     clipboardEntry = entry, onPaste = {
                                         if(it.text != null) {
                                             manager.typeText(it.text)
@@ -1274,7 +1402,10 @@ val ClipboardHistoryAction = Action(
                                         clipboardHistoryManager.onPaste(it)
                                         manager.performHapticAndAudioFeedback(Constants.CODE_OUTPUT_TEXT, view)
                                     }, onRemove = {
-                                        if(context.getSetting(ClipboardSkipDeleteConfirmation) && !it.pinned) {
+                                        if(isLocked(it, lockPinned)) {
+                                            // The view hides the button on locked clips; this is
+                                            // a second guard.
+                                        } else if(context.getSetting(ClipboardSkipDeleteConfirmation) && !it.pinned) {
                                             clipboardHistoryManager.onRemove(it)
                                             manager.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
                                         } else {
@@ -1304,8 +1435,13 @@ val ClipboardHistoryAction = Action(
                                             ) { }
                                         }
                                     }, onPin = {
-                                        clipboardHistoryManager.onTogglePin(it)
-                                        manager.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
+                                        if(!isLocked(it, lockPinned)) {
+                                            // A newly pinned clip starts locked; an unpinned one
+                                            // no longer needs its unlock entry
+                                            it.contentKey()?.let { key -> unlockedPins.remove(key) }
+                                            clipboardHistoryManager.onTogglePin(it)
+                                            manager.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
+                                        }
                                     })
                             }
                         }
@@ -1419,6 +1555,12 @@ val ClipboardHistoryAction = Action(
             userSettingToggleDataStore(
                 title = R.string.action_clipboard_manager_settings_show_pinned_above_others,
                 setting = ClipboardShowPinnedOnTop
+            ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
+
+            userSettingToggleDataStore(
+                title = R.string.action_clipboard_manager_settings_lock_pinned,
+                subtitle = R.string.action_clipboard_manager_settings_lock_pinned_subtitle,
+                setting = ClipboardLockPinned
             ).copy(visibilityCheck = { useDataStoreValue(ClipboardHistoryEnabled) }),
 
             userSettingToggleDataStore(
