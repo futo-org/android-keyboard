@@ -55,6 +55,8 @@
     <string name="action_clipboard_manager_title">Clipboard Manager</string>
     <string name="action_clipboard_manager_unpin_item">Unpin item</string>
     <string name="action_clipboard_manager_pin_item">Pin item</string>
+    <string name="action_clipboard_manager_lock_item">Lock item</string>
+    <string name="action_clipboard_manager_unlock_item">Unlock item</string>
     <string name="action_clipboard_manager_remove_item">Remove item</string>
     <string name="action_clipboard_manager_remove_item_confirm_dialog">Confirm remove:\n\"%s\"</string>
     <string name="action_clipboard_manager_remove_item_confirm_dialog_image">Confirm remove image</string>
@@ -64,6 +66,10 @@
     <!-- Must be fairly short, refers to disabling clipboard history -->
     <string name="action_clipboard_manager_disable_button">Disable</string>
     <string name="action_clipboard_manager_unpin_all_items_text">There are no unpinned items to clear. Unpin all items?</string>
+    <string name="action_clipboard_manager_unpin_unlocked_items_text">There are no unpinned items to clear. Unpin all unlocked items?</string>
+    <string name="action_clipboard_manager_all_items_locked_text">There are no unpinned items to clear. Pinned items are locked: tap the lock on an item to unlock it.</string>
+    <!-- Must be fairly short, closes an information dialog -->
+    <string name="action_clipboard_manager_ok_button">OK</string>
     <!-- Must be fairly short -->
     <string name="action_clipboard_manager_unpin_all_items_button">Unpin</string>
     <string name="action_clipboard_manager_clear_unpinned_items_text">Clear all unpinned items?</string>
@@ -99,6 +105,8 @@
     <string name="action_clipboard_manager_settings_save_sensitive_clips_subtitle">If enabled, it will save items from password managers, incognito windows, etc</string>
     <string name="action_clipboard_manager_settings_list_layout">Use vertical list layout instead of grid</string>
     <string name="action_clipboard_manager_settings_show_pinned_above_others">Keep pinned clips on top</string>
+    <string name="action_clipboard_manager_settings_lock_pinned">Lock pinned clips</string>
+    <string name="action_clipboard_manager_settings_lock_pinned_subtitle">Pinned clips can\'t be removed or unpinned until you tap their lock</string>
     <string name="action_clipboard_manager_settings_skip_delete_confirmation">Skip confirmation when deleting unpinned clips</string>
 
     <string name="action_clipboard_manager_settings_show_quick_clips">Show recently copied text in suggestion bar</string>
